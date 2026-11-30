@@ -11,6 +11,7 @@ namespace FishingPrototype
         Animator animator;
         string movementState = "Idle";
         bool wasAirborne;
+        float landedAt;
         SpriteRenderer[] parts;
         SkinnedMeshRenderer[] meshes;
         Quaternion modelRotation;
@@ -42,16 +43,23 @@ namespace FishingPrototype
         {
             if (!animator || !animator.isInitialized) return;
             float vertical = player.Body.linearVelocity.y;
-            bool airborne = vertical > .1f || !player.Grounded;
+            bool airborne = Mathf.Abs(vertical) > .1f || !player.Grounded;
             string next;
             if (airborne) next = vertical > 0f ? "Jump" : "Fall";
-            else if (wasAirborne) next = "Land";
+            else if (wasAirborne)
+            {
+                landedAt = Time.time;
+                next = "Land";
+            }
+            else if (movementState == "Land" && Time.time - landedAt < .16f) next = "Land";
             else if (Mathf.Abs(speed) > .2f) next = "Run";
             else if (movementState == "Land" && (animator.IsInTransition(0) || animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)) next = "Land";
             else next = "Idle";
             wasAirborne = airborne;
             if (next == movementState) return;
-            animator.CrossFadeInFixedTime("Base Layer." + next, .06f, 0, 0f);
+            // 물리 점프는 즉시 이륙하므로 클립의 지상 웅크리기를 건너뛴다.
+            float startTime = next == "Jump" ? .3f : 0f;
+            animator.CrossFadeInFixedTime("Base Layer." + next, next == "Jump" ? .06f : .1f, 0, startTime);
             movementState = next;
         }
         public void Flash() { flashUntil = Time.time + 0.1f; }
