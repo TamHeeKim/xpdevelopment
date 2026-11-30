@@ -13,12 +13,19 @@
 #hotbar .count { left: 4px; right: auto; }
 .icon { width: 60%; height: 55%; -unity-background-scale-mode: scale-to-fit; }
 .bar { position: absolute; left: 5%; bottom: 5%; height: 5px; background-color: rgb(122,191,149); }
-#bag { right: 3%; top: 12%; width: 368px; }
+#bag { right: 3.5%; top: 6%; width: 42.2%; height: 84%; }
 .row { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-#grid { flex-direction: row; flex-wrap: wrap; }
-#grid .slot { width: 80px; height: 72px; background-color: rgb(87,96,110); }
-#detail { right: 3%; margin-right: 377px; top: 33%; width: 220px; }
-#description { white-space: normal; }
+#grid { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-basis: 0; }
+#grid .slot { width: 24%; height: 32%; margin: 0.5%; background-color: rgb(87,96,110); }
+#detail { right: 46.8%; top: 26%; width: 23%; }
+#description, #effect { white-space: normal; }
+#fishName, #effectTitle { -unity-font-style: bold; }
+#grade { color: rgb(232,197,119); }
+.stats { border-top-width: 1px; border-bottom-width: 1px; border-color: rgb(130,138,148); padding: 8px 0; margin: 10px 0; }
+#modal { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(0,0,0,0.38); }
+#bagWarning { position: absolute; bottom: 6px; align-self: center; background-color: rgb(64,40,43); color: rgb(255,226,202); padding: 5px 10px; }
+#bag > .row { margin-bottom: 5px; }
+#equipped0, #bait0 { width: 64px; height: 64px; }
 #choice { align-self: center; top: 39%; width: 300px; }
 Button { color: rgb(245,246,248); background-color: rgb(84,92,106); }
 Label { color: rgb(245,246,248); }
@@ -28,3 +35,6 @@ Label { color: rgb(245,246,248); }
 #close { background-color: rgba(0,0,0,0); border-width: 0; font-size: 20px; }
 
 #poison { position: absolute; left: 2.5%; top: 4%; margin-top: 26px; color: rgb(199,224,148); background-color: rgb(47,59,44); border-radius: 4px; padding: 2px 7px; }
+
+#loadout { justify-content: space-around; }
+#loadout > VisualElement { align-items: center; }

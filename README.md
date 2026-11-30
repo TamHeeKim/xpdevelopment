@@ -118,4 +118,4 @@ holdDistance/slamRange는 catchRange와 독립적입니다. catchHold, shurikenC
 
 Tab으로 가방을 열면 게임이 멈춥니다. 물고기 선택 후 장착 버튼을 누르거나 원하는 퀵슬롯을 클릭해 등록합니다. 빈칸을 선택하고 퀵슬롯을 클릭하면 등록이 해제됩니다. 1~5키로 장착하거나 해제합니다. 미끼는 가방 상단에서 클릭하거나 B로 순환합니다. 맵을 넘어갈 때 장착물, 가방, 미끼, 퀵슬롯을 이어갑니다.
 
-수치와 어종별 보상 가중치는 `Assets/Externals/Resources/Data_Fishing.json`에서 편집합니다. 지면에 `FishingZone`을 붙이면 낚시를 허용하며 트리거에 붙이면 특수 구역으로 사용합니다. `Prefab_Hud`가 참조하는 `FishingHud.uxml` 및 `FishingHud.uss`에서 HUD와 인벤토리를 편집합니다.
+물고기 전투 수치·출현 확률과 기본 미끼 소모량은 노션의 ‘엑셀 시트’에 연결된 Google Sheets에서 편집합니다. Unity 에디터를 열 때 또는 스크립트를 다시 로드할 때 가져오며, 수정 직후에는 **XP → 낚시 → 물고기·미끼 시트 가져오기**를 사용합니다. 가져오기 실패 시 마지막으로 검증한 SO를 유지합니다. 플레이 세션을 새로 시작하면 갱신한 값이 적용됩니다. 시트에 없는 입질·복귀 시간과 시작 미끼 수량은 `Assets/Externals/Resources/Data_FishingBalance.asset`에서 편집합니다. 지면에 `FishingZone`을 붙이면 낚시를 허용하며 트리거에 붙이면 특수 구역으로 사용합니다. `Prefab_Hud`가 참조하는 `FishingHud.uxml` 및 `FishingHud.uss`에서 HUD와 인벤토리를 편집합니다.

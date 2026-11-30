@@ -51,6 +51,28 @@ namespace FishingPrototype.Editor
                 var bag = (FishingInventory)typeof(FishingRodController).GetField("inventory", flags).GetValue(rod);
                 rod.statDefinition = null;
                 rod.attack = 10;
+                var menu = typeof(FishingRodController).GetMethod("OpenMenu", flags);
+                var close = typeof(FishingRodController).GetMethod("CloseMenu", flags);
+                var equip = typeof(FishingRodController).GetMethod("Equip", flags);
+                var original = new CaughtFish(bag.rules.fish[0]);
+                var other = new CaughtFish(bag.rules.fish[1]);
+                bag.equipped = original;
+                bag.bag.Add(other);
+                try
+                {
+                    menu.Invoke(rod, new object[]{true});
+                    equip.Invoke(rod, new object[]{other});
+                    if (bag.equipped != original) throw new Exception("공간 부족 선택 중 장착 변경");
+                    close.Invoke(rod, null);
+                    bag.bag.Clear();
+                    for (int i = 0; i < 11; i++)
+                        bag.bag.Add(new CaughtFish(new FishData { id = "TEST" + i, durability = 1 }));
+                    menu.Invoke(rod, new object[]{false});
+                    equip.Invoke(rod, new object[]{original});
+                    var warning = (float)typeof(FishingRodController).GetField("bagWarningUntil", flags).GetValue(rod);
+                    if (bag.equipped != original || warning <= Time.unscaledTime) throw new Exception("가방 안의 공간 부족 안내");
+                }
+                finally { close.Invoke(rod, null); bag.bag.Clear(); }
                 var origin = new Vector2(300, 300);
                 HookableBody Enemy(float x)
                 {
@@ -67,7 +89,7 @@ namespace FishingPrototype.Editor
                 typeof(FishingRodController).GetField("attackEnd", flags).SetValue(rod, origin);
                 var apply = typeof(FishingRodController).GetMethod("ApplyWhipHits", flags);
                 void Hit(params HookableBody[] targets) => apply.Invoke(rod, new object[]{ new System.Collections.Generic.HashSet<HookableBody>(targets) });
-                bag.equipped = new CaughtFish(bag.rules.fish.Single(f => f.id == "F002")) { durability = 2 };
+                bag.equipped = new CaughtFish(new FishData { id = "F002", damage = .7f, blastDamage = 1.5f, blastRadius = 1.615f, durability = 5 }) { durability = 2 };
                 Hit();
                 if (bag.equipped.durability != 2) throw new Exception("빗나간 공격의 내구도");
                 Hit(far, near);
@@ -75,7 +97,7 @@ namespace FishingPrototype.Editor
                 Hit(far, near);
                 if (bag.equipped != null || far.Health != 86 || near.Health != 71 || bystander.Health != 85)
                     throw new Exception("당가복 마지막 적중 폭발 위치 및 피해");
-                bag.equipped = new CaughtFish(bag.rules.fish.Single(f => f.id == "F003"));
+                bag.equipped = new CaughtFish(new FishData { id = "F003", damage = 1, rootTime = 3, durability = 3 });
                 Hit(near);
                 var until = (float)typeof(TangEnemyAI).GetField("rootedUntil", flags).GetValue(near.GetComponent<TangEnemyAI>());
                 if (until < Time.time + 2.9f || near.Health != 61) throw new Exception("메기 이동 제한");
@@ -96,9 +118,7 @@ namespace FishingPrototype.Editor
             bag.Discard();
             if (bag.equipped != null || bag.quick[1]?.durability != 1) throw new Exception("내구도 소진 시 퀵슬롯 대체");
             bag.bag.Clear();
-            foreach (var data in rules.fish)
-                for (int durability = 1; durability <= data.durability && bag.bag.Count < 11; durability++)
-                    bag.bag.Add(new CaughtFish(data) { durability = durability });
+            for (int i = 0; i < 11; i++) bag.bag.Add(new CaughtFish(new FishData { id = "TEST" + i, durability = 1 }));
             bag.equipped = new CaughtFish(rules.fish.Last());
             if (bag.Store() || bag.equipped == null || bag.bag.Count != 11) throw new Exception("가득 찬 가방에서 장착 보호");
             bag.equipped = new CaughtFish(bag.bag[0].data) { durability = bag.bag[0].durability };

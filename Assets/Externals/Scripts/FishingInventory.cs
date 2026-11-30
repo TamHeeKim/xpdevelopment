@@ -20,13 +20,18 @@ namespace FishingPrototype
         public BaitData[] baits;
         public static FishingData Load()
         {
-            var data = JsonUtility.FromJson<FishingData>(Resources.Load<TextAsset>("Data_Fishing").text);
-            if (data.baitConsumption < 1 || data.fishingWaitTimeMin < 0 || data.fishingWaitTimeMax < data.fishingWaitTimeMin || data.biteInputTime <= 0 ||
-                data.fishingCastTime <= 0 || data.fishingReturnTime <= 0 || data.fishingMoveRange < 0 || data.fishingMoveSpeedMultiplier < 0 ||
-                data.baits.Length == 0 || data.baits.Any(b => b.startCount < 0) ||
-                !data.fish.Any(f => f.weight > 0) || data.fish.Any(f => f.durability < 1 || f.weight < 0))
-                throw new InvalidOperationException("낚시 데이터의 범위와 보상 가중치를 확인하세요.");
+            var asset = Resources.Load<FishingBalance>("Data_FishingBalance");
+            var data = JsonUtility.FromJson<FishingData>(JsonUtility.ToJson(asset.values));
+            data.Validate();
             return data;
+        }
+        public void Validate()
+        {
+            if (baitConsumption < 1 || fishingWaitTimeMin < 0 || fishingWaitTimeMax < fishingWaitTimeMin || biteInputTime <= 0 ||
+                fishingCastTime <= 0 || fishingReturnTime <= 0 || fishingMoveRange < 0 || fishingMoveSpeedMultiplier < 0 ||
+                baits.Length == 0 || baits.Any(b => b.startCount < 0) ||
+                !fish.Any(f => f.weight > 0) || fish.Any(f => f.durability < 1 || f.weight < 0))
+                throw new InvalidOperationException("낚시 데이터의 범위와 보상 가중치를 확인하세요.");
         }
         public FishData Roll()
         {

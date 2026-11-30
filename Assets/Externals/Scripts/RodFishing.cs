@@ -107,8 +107,13 @@ namespace FishingPrototype
         }
         void Equip(CaughtFish item)
         {
-            if (Fishing || state != RodState.Idle || player.ControlsLocked) return;
-            if (!inventory.Store(item == inventory.equipped ? null : item)) ShowMessage("fishing.full");
+            if (storageChoice || Fishing || state != RodState.Idle || player.ControlsLocked) return;
+            if (!inventory.Store(item == inventory.equipped ? null : item))
+            {
+                if (bagOpen) bagWarningUntil = Time.unscaledTime + 2.5f;
+                else ShowMessage("fishing.full");
+            }
+            else bagWarningUntil = 0;
         }
         bool CanFishHere()
         {
@@ -205,7 +210,7 @@ namespace FishingPrototype
             previousScale = Time.timeScale;
             storageChoice = choice; bagOpen = !choice; Time.timeScale = 0;
         }
-        void CloseMenu() { if (MenuOpen) Time.timeScale = previousScale; bagOpen = storageChoice = baitMenu = false; uiPointer = false; hoveredSlot = null; }
+        void CloseMenu() { bagWarningUntil = 0; if (MenuOpen) Time.timeScale = previousScale; bagOpen = storageChoice = baitMenu = false; uiPointer = false; hoveredSlot = null; }
         void ReleaseFishIcons() { foreach (var sprite in icons.Values) if (sprite) { if (Application.isPlaying) Destroy(sprite); else DestroyImmediate(sprite); } }
     }
 }

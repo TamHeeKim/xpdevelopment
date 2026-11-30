@@ -15,7 +15,7 @@ namespace FishingPrototype
         PoisonStatus poisonStatus;
         Label poisonLabel;
         bool uiPointer;
-        float nextZoneCheck;
+        float nextZoneCheck, bagWarningUntil;
         bool inZone;
         int ignoreMouseFrame = -1;
 
@@ -28,12 +28,17 @@ namespace FishingPrototype
             poisonStatus = player.GetComponent<PoisonStatus>();
             poisonLabel = screen.Q<Label>("poison");
             foreach (var pair in new[] { ("bagTitle","bag"), ("equippedTitle","equipped"), ("baitTitle","bait"), ("itemsTitle","items"),
-                ("warning","full"), ("sort","sort"), ("equip","equip"), ("keep","keep"), ("discard","discard") })
+                ("warning","full"), ("bagWarning","full"), ("powerTitle","power"), ("durabilityTitle","durability"), ("effectTitle","effect"), ("sort","sort"), ("equip","equip"), ("keep","keep"), ("discard","discard") })
                 screen.Q<TextElement>(pair.Item1).text = CombatText.Get("fishing." + pair.Item2);
             Button Click(string name, System.Action action)
             {
                 var b = screen.Q<Button>(name);
-                b.clicked += () => { ignoreMouseFrame = Time.frameCount; action(); };
+                b.clicked += () =>
+                {
+                    if (storageChoice && name != "keep" && name != "discard") return;
+                    ignoreMouseFrame = Time.frameCount;
+                    action();
+                };
                 return b;
             }
             Click("close", CloseMenu); Click("keep", CloseMenu);
@@ -97,7 +102,9 @@ namespace FishingPrototype
             if (selection != null && selection != current && !inventory.bag.Contains(selection)) selection = null;
             screen.Q<Label>("health").text = CombatText.Format("hud.health_value", Mathf.CeilToInt(playerHealth.Health), Mathf.CeilToInt(playerHealth.maxHealth));
             screen.Q("fill").style.width = Length.Percent(100 * Mathf.Clamp01(playerHealth.Health / playerHealth.maxHealth));
-            Visible(screen.Q("bag"), bagOpen); Visible(screen.Q("choice"), storageChoice);
+            Visible(screen.Q("bag"), bagOpen); Visible(screen.Q("modal"), storageChoice);
+            screen.Q("hotbar").SetEnabled(!storageChoice);
+            Visible(screen.Q("bagWarning"), bagOpen && Time.unscaledTime < bagWarningUntil);
             for (int i = 0; i < quickButtons.Length; i++)
                 Slot(quickButtons[i], inventory.quick[i], (i+1).ToString(), current != null && inventory.quick[i] == current);
             if (bagOpen)
@@ -131,8 +138,12 @@ namespace FishingPrototype
             if (detail != null)
             {
                 string id = detail.data.id;
-                screen.Q<Label>("description").text = CombatText.Format("fishing.details", CombatText.Get(id), CombatText.Get(id+".grade"),
-                    detail.data.damage, detail.durability, detail.data.durability, CombatText.Get(id+".effect"));
+                screen.Q<Label>("fishName").text = CombatText.Get(id);
+                screen.Q<Label>("grade").text = CombatText.Format("fishing.grade", CombatText.Get(id+".grade"));
+                screen.Q<Label>("description").text = CombatText.Get(id+".description");
+                screen.Q<Label>("power").text = "×" + detail.data.damage.ToString("0.##");
+                screen.Q<Label>("durability").text = detail.durability + "/" + detail.data.durability;
+                screen.Q<Label>("effect").text = CombatText.Get(id+".effect");
                 Visible(screen.Q("equip"), bagOpen && !Fishing && selection == detail);
             }
             if (!Fishing && !MenuOpen && Time.time >= nextZoneCheck)
