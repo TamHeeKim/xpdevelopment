@@ -1,16 +1,16 @@
 #screen, #screen Label, #screen Button { -unity-font-definition: url("DOSGothic.ttf"); }
 #screen .heading { -unity-font-definition: url("DOSMyungjo.ttf"); }
 #screen { flex-grow: 1; color: rgb(245,246,248); font-size: 16px; }
-.panel, #hp, .slot { border-radius: 7px; background-color: rgb(64,71,84); }
-.panel { position: absolute; padding: 14px; border-width: 1px; border-color: rgb(140,151,162); }
-#hp { position: absolute; left: 2.5%; top: 4%; width: 240px; height: 23px; overflow: hidden; }
-#fill { height: 100%; background-color: rgb(211,90,111); }
+.panel, #hp, .slot { background-color: transparent; border-width: 0; border-radius: 0; }
+.panel { position: absolute; padding: 19px; background-image: url("../Textures/FishingUI/ui_inventory_panel.png"); }
+#hp { position: absolute; left: 2.5%; top: 4%; width: 300px; height: 43px; background-image: url("../Textures/FishingUI/ui_health_bg.png"); }
+#fill { height: 100%; overflow: hidden; }
 #health { position: absolute; top: 0; left: 0; margin: 0; padding: 0; font-size: 15px; width: 100%; height: 100%; -unity-text-align: middle-center; -unity-font-style: bold; }
 #notice { position: absolute; bottom: 6%; align-self: center; background-color: rgba(40,45,52,0.9); border-radius: 5px; padding: 6px 14px; }
 #hotbar { position: absolute; left: 2.5%; bottom: 4%; flex-direction: row; }
-.slot { width: 62px; height: 62px; padding: 5px; margin: 2px; border-width: 2px; border-color: rgb(112,122,134); background-color: rgb(50,55,66); align-items: center; justify-content: center; }
-.slot:hover { border-color: rgb(222,230,235); }
-.slot.active { border-color: rgb(238,190,69); }
+.slot { width: 76px; height: 76px; padding: 6px; margin: 3px; border-width: 0; background-color: transparent; align-items: center; justify-content: center; background-image: url("../Textures/FishingUI/ui_slot_default.png"); }
+.slot:hover { -unity-background-image-tint-color: rgb(245,227,202); }
+.slot.active { background-image: url("../Textures/FishingUI/ui_slot_selected.png"); }
 .count { position: absolute; top: 2px; right: 4px; font-size: 13px; }
 #hotbar .count { left: 4px; right: auto; }
 .icon { width: 60%; height: 55%; -unity-background-scale-mode: scale-to-fit; }
@@ -18,28 +18,34 @@
 #bag { right: 3.5%; top: 6%; width: 42.2%; height: 84%; }
 .row { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 #grid { flex-direction: row; flex-wrap: wrap; flex-grow: 1; flex-basis: 0; }
-#grid .slot { width: 24%; height: 32%; margin: 0.5%; background-color: rgb(87,96,110); }
-#detail { right: 46.8%; top: 26%; width: 23%; }
+#grid .slot { width: 23%; height: 30%; margin: 1%; }
+#detail { right: 46.8%; top: 26%; width: 28%; padding: 18px; background-image: url("../Textures/FishingUI/ui_item_detail.png"); }
 #description, #effect { white-space: normal; }
 #fishName, #effectTitle { -unity-font-style: bold; }
-#grade { color: rgb(232,197,119); }
+#grade { color: rgb(131,63,44); }
 .stats { border-top-width: 1px; border-bottom-width: 1px; border-color: rgb(130,138,148); padding: 8px 0; margin: 10px 0; }
 #modal { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(0,0,0,0.38); }
 #bagWarning { position: absolute; bottom: 6px; align-self: center; background-color: rgb(64,40,43); color: rgb(255,226,202); padding: 5px 10px; }
 #bag > .row { margin-bottom: 5px; }
 #equipped0, #bait0 { width: 64px; height: 64px; }
 #choice { align-self: center; top: 39%; width: 300px; }
-Button { color: rgb(245,246,248); background-color: rgb(84,92,106); }
-Label { color: rgb(245,246,248); }
+Button { color: rgb(51,34,26); background-color: rgb(219,195,163); }
+Label { color: rgb(51,34,26); }
 
 
 #close, #sort, #equip, #keep, #discard { padding: 3px 8px; min-height: 25px; font-size: 14px; border-radius: 4px; }
-#close { background-color: rgba(0,0,0,0); border-width: 0; font-size: 20px; }
+#close { background-color: transparent; border-width: 0; width: 37px; height: 33px; background-image: url("../Textures/FishingUI/ui_close.png"); }
 
-#poison { position: absolute; left: 2.5%; top: 4%; margin-top: 26px; color: rgb(199,224,148); background-color: rgb(47,59,44); border-radius: 4px; padding: 2px 7px; }
+#poison { position: absolute; left: 2.5%; top: 4%; margin-top: 46px; color: rgb(199,224,148); background-color: rgb(47,59,44); border-radius: 4px; padding: 2px 7px; }
 
 #loadout { justify-content: space-around; }
 #loadout > VisualElement { align-items: center; }
 
 #dragIcon { position: absolute; width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; opacity: 0.85; }
-#mouseHint { font-size: 13px; color: rgb(212,217,225); }
+#mouseHint { font-size: 13px; color: rgb(91,68,51); }
+
+#healthTrack { position: absolute; left: 9px; top: 10px; width: 282px; height: 23px; }
+#healthInk { width: 282px; height: 23px; flex-shrink: 0; background-image: url("../Textures/FishingUI/ui_health_fill.png"); }
+
+#notice, #health { color: white; }
+#health { -unity-text-outline-color: rgb(57,32,28); -unity-text-outline-width: 1px; }

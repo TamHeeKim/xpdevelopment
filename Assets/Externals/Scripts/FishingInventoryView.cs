@@ -41,7 +41,7 @@ namespace FishingPrototype
                 };
                 return b;
             }
-            Click("close", CloseMenu); Click("keep", CloseMenu);
+            Click("close", CloseMenu).tooltip = CombatText.Get("ui.close"); Click("keep", CloseMenu);
             Click("discard", () =>
             {
                 CloseMenu();
