@@ -118,7 +118,7 @@ namespace FishingPrototype
             {
                 if (!Alive(hooked)) { CancelCapture(); return; }
                 float elapsed = Time.fixedTime - heldSince;
-                Vector2 sway = new Vector2(Mathf.Sin(elapsed * 2.7f) * .08f, Mathf.Sin(elapsed * 3.6f) * .16f);
+                Vector2 sway = new Vector2(Mathf.Sin(elapsed * 2.7f) * .10f, Mathf.Sin(elapsed * 3.6f) * .20f);
                 float follow = 1f - Mathf.Exp(-10f * Time.fixedDeltaTime);
                 MoveHeld(Vector2.Lerp(hooked.Body.position, HoldPosition + sway, follow));
             }
