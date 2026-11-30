@@ -15,8 +15,6 @@ namespace FishingPrototype.Editor
         const string prefabFolder = "Assets/Externals/Prefabs/";
         const string materialPath = "Assets/Externals/Materials/Material_CombatLine.mat";
         const string soundPath = "Assets/Externals/Sounds/Audio_Capture.wav";
-        static Color panel = new Color(0.035f, 0.065f, 0.085f, 0.94f);
-        static Color accent = new Color(0.25f, 0.9f, 0.77f);
 
         public static GameObject Prefab(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(prefabFolder + "Prefab_" + name + ".prefab");
         static GameObject Save(GameObject root, string name)
@@ -51,7 +49,7 @@ namespace FishingPrototype.Editor
             var stage = systems.GetComponent<StageDirector>(); stage.player = player; stage.rod = player.GetComponentInChildren<FishingRodController>();
             stage.mapEntry = level.transform.Find("Point_MapEntry");
             stage.mapExit = level.transform.Find("Point_MapExit");
-            var hud = hudObject.GetComponent<CombatHud>(); hud.player = player; hud.health = player.GetComponent<PlayerHealth>(); hud.rod = stage.rod; hud.stage = stage;
+            var hud = hudObject.GetComponent<CombatHud>(); hud.rod = stage.rod;
             foreach (var component in new Component[] { follow, stage, hud })
             { EditorUtility.SetDirty(component); PrefabUtility.RecordPrefabInstancePropertyModifications(component); }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets(); Check();
@@ -105,17 +103,20 @@ namespace FishingPrototype.Editor
             if (!Prefab("Bottle"))
             {
                 var go=CombatAuthoring.CreateHookable("Prop_PoisonBottle",Vector2.zero,new Vector2(0.5f,0.8f),Color.cyan,HookableBody.BodyKind.Prop,1f,500f,false,"object.bottle");
+                go.GetComponent<Collider2D>().excludeLayers = LayerMask.GetMask("EnemyBody");
                 go.AddComponent<PoisonBottle>().counterCloudPrefab=Prefab("CounterPoison").GetComponent<PoisonCloud>();AddBodyHud(go);Save(go,"Bottle");
             }
             if (!Prefab("Rock"))
             {
                 var go=CombatAuthoring.CreateHookable("Prop_ThrowingRock",Vector2.zero,Vector2.one*0.8f,new Color(0.42f,0.47f,0.52f),HookableBody.BodyKind.Prop,3.2f,160f,true,"object.rock");
+                go.GetComponent<Collider2D>().excludeLayers = LayerMask.GetMask("EnemyBody");
                 AddBodyHud(go);Save(go,"Rock");
             }
             foreach (bool heavy in new[]{false,true})
             {
                 string name=heavy?"ShurikenEnemy":"PoisonEnemy";if(Prefab(name))continue;
                 var go=CombatAuthoring.CreateHookable("Enemy_"+name,Vector2.zero,heavy?new Vector2(1.35f,2.15f):new Vector2(0.85f,1.65f),Color.red,HookableBody.BodyKind.Enemy,heavy?3.4f:1.15f,heavy?150f:72f,false,heavy?"enemy.shuriken":"enemy.poison");
+                go.layer = LayerMask.NameToLayer("EnemyBody");
                 go.GetComponent<Rigidbody2D>().freezeRotation=true;CombatShapes.DressEnemy(go,heavy);
                 var ai=go.AddComponent<TangEnemyAI>();ai.enemyType=heavy?TangEnemyAI.EnemyType.Shuriken:TangEnemyAI.EnemyType.Poison;
                 var point=new GameObject("Point_AttackOrigin");point.transform.SetParent(go.transform,false);point.transform.localPosition=new Vector3(0.85f,0.15f,0);ai.attackPoint=point.transform;ai.attackVisual=go.transform.Find("Sprite_독주머니");
@@ -145,7 +146,7 @@ namespace FishingPrototype.Editor
             for(int i=-3;i<=12;i++)Visual("Sprite_DistanceMarker_"+i,new Vector2(i*4f,-1.85f),new Vector2(0.04f,0.35f),new Color(0.2f,0.28f,0.34f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=-2;
             Visual("Sprite_Sea",new Vector2(17,-4.15f),new Vector2(78,2.15f),new Color(0.06f,0.3f,0.5f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=-4;
             Visual("Sprite_SeaSurface",new Vector2(17,-3.18f),new Vector2(78,0.12f),new Color(0.2f,0.72f,0.9f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=-3;
-            var ground=Visual("Environment_Ground",new Vector2(17,-2.65f),new Vector2(78,1.25f),new Color(0.13f,0.18f,0.22f),level.transform);ground.AddComponent<BoxCollider2D>();
+            var ground=Visual("Environment_Ground",new Vector2(17,-2.65f),new Vector2(78,1.25f),new Color(0.13f,0.18f,0.22f),level.transform);ground.AddComponent<BoxCollider2D>();ground.AddComponent<FishingZone>();
             Visual("Sprite_GroundEdge",new Vector2(17,-2f),new Vector2(78,0.08f),new Color(0.33f,0.78f,0.68f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=1;
             Point(level,"Point_MapEntry",-8,-1.15f);
             Point(level,"Point_MapExit",44,-1.15f);
@@ -177,31 +178,15 @@ namespace FishingPrototype.Editor
         {
             var text=Rect(parent,name,x,y,width,height).gameObject.AddComponent<Text>();text.font=CombatAuthoring.KoreanFont;text.fontSize=size;text.color=new Color(0.9f,0.96f,0.97f);text.text=value;text.raycastTarget=false;text.verticalOverflow=VerticalWrapMode.Overflow;return text;
         }
-        static Text LocalText(Transform parent,string key,float x,float y,float w,float h,int size)
-        {var text=Text(parent,"Text_"+key.Replace('.','_'),x,y,w,h,CombatText.Get(key),size);text.gameObject.AddComponent<LocalizedText>().textKey=key;return text;}
         static Image Image(Transform parent,string name,float x,float y,float w,float h,Color color)
         {var image=Rect(parent,name,x,y,w,h).gameObject.AddComponent<Image>();image.color=color;image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Externals/Textures/Combat/Sprite_Rod_00.png");image.raycastTarget=false;return image;}
         static void Fill(Image image){image.type=UnityEngine.UI.Image.Type.Filled;image.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;image.fillOrigin=0;}
         static void BuildHud()
         {
             if(Prefab("Hud"))return;
-            var go=new GameObject("Canvas_CombatHud",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
-            go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;go.GetComponent<Canvas>().sortingOrder=100;
-            var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=0.5f;
-            var hud=go.AddComponent<CombatHud>();var root=go.transform;
-            Image(root,"Image_HealthPanel",24,24,300,100,panel);Image(root,"Image_HealthAccent",24,24,4,100,accent);
-            LocalText(root,"player.name",42,34,170,30,23);hud.healthText=Text(root,"Text_HealthValue",220,40,90,24,CombatText.Format("hud.health_value",100,100),14);
-            Image(root,"Image_HealthBackground",42,76,264,12,new Color(0.15f,0.22f,0.25f));hud.healthFill=Image(root,"Image_HealthFill",42,76,264,12,accent);Fill(hud.healthFill);
-            LocalText(root,"hud.tip",42,96,264,22,14);
-            hud.poisonPanel=Image(root,"Image_PoisonPanel",24,132,300,36,new Color(0.15f,0.24f,0.09f,0.95f)).gameObject;
-            hud.poisonText=Text(hud.poisonPanel.transform,"Text_Poison",14,6,285,25,CombatText.Format("hud.poison",2f),14);hud.poisonPanel.SetActive(false);
-            Image(root,"Image_ObjectivePanel",866,24,390,92,panel);LocalText(root,"hud.objective",884,34,350,25,14);hud.objectiveText=Text(root,"Text_Objective",884,60,350,48,CombatText.Format("road.progress",1,0),18);
-            hud.capturePanel=Image(root,"Image_CapturePanel",490,435,300,55,panel).gameObject;LocalText(hud.capturePanel.transform,"hud.capture_heavy",14,7,270,24,14);
-            hud.captureFill=Image(hud.capturePanel.transform,"Image_CaptureFill",14,38,272,5,accent);Fill(hud.captureFill);hud.capturePanel.SetActive(false);
-            Image(root,"Image_EquipmentPanel",24,620,320,76,panel);hud.heldText=Text(root,"Text_Held",40,630,290,27,CombatText.Format("hud.equipped",CombatText.Get("equipment.bobber")),18);
-            hud.controlsText=Text(root,"Text_Controls",40,661,290,26,CombatText.Get("hud.attack_controls"),14);hud.helpToggleText=Text(root,"Text_HelpToggle",1045,663,215,30,CombatText.Format("hud.help_toggle",CombatText.Get("ui.open")),18);
-            hud.helpPanel=Image(root,"Image_HelpPanel",390,170,500,300,panel).gameObject;Image(hud.helpPanel.transform,"Image_HelpAccent",0,0,500,3,accent);
-            LocalText(hud.helpPanel.transform,"hud.help_title",24,22,450,35,23);LocalText(hud.helpPanel.transform,"hud.help_body",24,75,450,220,18);hud.helpPanel.SetActive(false);Save(go,"Hud");
+            var go = new GameObject("Canvas_CombatHud", typeof(RectTransform), typeof(CombatHud));
+            Save(go, "Hud");
+            FishingChecks.Configure();
         }
 
         public static void UpgradePlayer()
@@ -213,14 +198,14 @@ namespace FishingPrototype.Editor
                 var rod=root.GetComponentInChildren<FishingRodController>();var data=new SerializedObject(rod);
                 if(!data.FindProperty("tipBody").objectReferenceValue)
                 {
-                    var tip=Visual("Sprite_LineEnd",Vector2.zero,Vector2.one*0.18f,new Color(0.95f,0.85f,0.38f));tip.transform.SetParent(rod.transform,true);
+                    var tip=Visual("Sprite_LineEnd",Vector2.zero,Vector2.one*0.18f,Color.white);tip.transform.SetParent(rod.transform,true);
                     var rb=tip.AddComponent<Rigidbody2D>();rb.bodyType=RigidbodyType2D.Kinematic;rb.gravityScale=0.25f;rb.collisionDetectionMode=CollisionDetectionMode2D.Continuous;
                     var collider=tip.AddComponent<CircleCollider2D>();collider.isTrigger=true;collider.radius=1.1f;tip.GetComponent<SpriteRenderer>().sortingOrder=5;
-                    PlayerPrefabBuilder.BakeSprites(tip,"LineTip");
+                    tip.GetComponent<SpriteRenderer>().sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Externals/Textures/Combat/Sprite_FishingFloat.png");
                     Directory.CreateDirectory(Path.GetDirectoryName(materialPath));
                     var material=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
                     if(!material){material=new Material(Shader.Find("Sprites/Default"));AssetDatabase.CreateAsset(material,materialPath);}
-                    var line=MakeLine(rod.transform,"Line_Rope",24,0.055f,0.035f,new Color(0.82f,0.91f,0.96f),new Color(0.48f,0.7f,0.78f),2,material);
+                    var line=MakeLine(rod.transform,"Line_Rope",24,0.031f,0.017f,new Color(0.82f,0.91f,0.96f),new Color(0.48f,0.7f,0.78f),2,material);
                     var strike=MakeLine(rod.transform,"Line_StrikeZone",24,0.045f,0.095f,new Color(0.74f,0.88f,0.9f,0.7f),new Color(1f,0.8f,0.28f),3,material);strike.enabled=false;
                     var outline=MakeLine(rod.transform,"Line_AimOutline",5,0.04f,0.04f,Color.cyan,Color.cyan,4,material);outline.enabled=false;
                     data.FindProperty("tipBody").objectReferenceValue=rb;data.FindProperty("tipCollider").objectReferenceValue=collider;data.FindProperty("line").objectReferenceValue=line;data.FindProperty("strikeLine").objectReferenceValue=strike;data.FindProperty("outline").objectReferenceValue=outline;data.ApplyModifiedPropertiesWithoutUndo();

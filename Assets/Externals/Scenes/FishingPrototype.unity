@@ -539,18 +539,6 @@ PrefabInstance:
       propertyPath: rod
       value: 
       objectReference: {fileID: 371939259}
-    - target: {fileID: 1248704438158577921, guid: 4b208810b52a81b44b8c3dd379e31817, type: 3}
-      propertyPath: stage
-      value: 
-      objectReference: {fileID: 787670863}
-    - target: {fileID: 1248704438158577921, guid: 4b208810b52a81b44b8c3dd379e31817, type: 3}
-      propertyPath: health
-      value: 
-      objectReference: {fileID: 371939262}
-    - target: {fileID: 1248704438158577921, guid: 4b208810b52a81b44b8c3dd379e31817, type: 3}
-      propertyPath: player
-      value: 
-      objectReference: {fileID: 371939261}
     - target: {fileID: 2228441535221680103, guid: 4b208810b52a81b44b8c3dd379e31817, type: 3}
       propertyPath: m_Name
       value: Canvas_CombatHud

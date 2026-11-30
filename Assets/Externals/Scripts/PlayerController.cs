@@ -23,11 +23,12 @@ namespace FishingPrototype
         private float moveInput;
         private float lastJumpTime = -10f;
 
-        private void Awake() => Body = GetComponent<Rigidbody2D>();
+        public FishingRodController Rod { get; private set; }
+        private void Awake() { Body = GetComponent<Rigidbody2D>(); Rod = GetComponentInChildren<FishingRodController>(); }
 
         private void Update()
         {
-            if (ControlsLocked)
+            if (ControlsLocked || Time.timeScale == 0 || (Rod && Rod.Returning))
             {
                 moveInput = 0f;
                 lastJumpTime = -10f;
@@ -41,7 +42,9 @@ namespace FishingPrototype
         {
             if (ControlsLocked) return;
             var poison = GetComponent<PoisonStatus>();
-            Body.linearVelocity = new Vector2(moveInput * (statDefinition ? statDefinition.Values.moveSpeed : moveSpeed) * (poison ? poison.SpeedMultiplier : 1f), Body.linearVelocity.y);
+            float speed = moveInput * (statDefinition ? statDefinition.Values.moveSpeed : moveSpeed) * (poison ? poison.SpeedMultiplier : 1f);
+            Body.linearVelocity = new Vector2(Rod ? Rod.FishingVelocity(speed) : speed, Body.linearVelocity.y);
+            if (Rod && Rod.Returning) return;
             if (Time.time - lastJumpTime < 0.12f && IsGrounded())
             {
                 Body.linearVelocity = new Vector2(Body.linearVelocity.x, statDefinition && statDefinition.Values.revisedCombat ? statDefinition.Values.jumpPower : jumpSpeed);

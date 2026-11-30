@@ -1263,7 +1263,7 @@ GameObject:
   - component: {fileID: 5817507649668128401}
   - component: {fileID: 6659922337712905617}
   - component: {fileID: 2028545565267865842}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Prefab_ShurikenEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
