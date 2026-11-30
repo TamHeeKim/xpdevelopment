@@ -26,3 +26,5 @@ Label { color: rgb(245,246,248); }
 
 #close, #sort, #equip, #keep, #discard { padding: 3px 8px; min-height: 25px; font-size: 14px; border-radius: 4px; }
 #close { background-color: rgba(0,0,0,0); border-width: 0; font-size: 20px; }
+
+#poison { position: absolute; left: 2.5%; top: 4%; margin-top: 26px; color: rgb(199,224,148); background-color: rgb(47,59,44); border-radius: 4px; padding: 2px 7px; }

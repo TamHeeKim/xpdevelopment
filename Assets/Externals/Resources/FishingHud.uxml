@@ -2,6 +2,7 @@
   <Style src="FishingHud.uss" />
   <ui:VisualElement name="screen" picking-mode="Ignore">
     <ui:VisualElement name="hp" picking-mode="Ignore"><ui:VisualElement name="fill"/><ui:Label name="health"/></ui:VisualElement>
+    <ui:Label name="poison" picking-mode="Ignore"/>
     <ui:Label name="notice" picking-mode="Ignore"/>
     <ui:VisualElement name="hotbar"><ui:Button name="quick0" class="slot"><ui:Label name="count" class="count"/><ui:VisualElement name="icon" class="icon"/><ui:VisualElement name="bar" class="bar"/></ui:Button><ui:Button name="quick1" class="slot"><ui:Label name="count" class="count"/><ui:VisualElement name="icon" class="icon"/><ui:VisualElement name="bar" class="bar"/></ui:Button><ui:Button name="quick2" class="slot"><ui:Label name="count" class="count"/><ui:VisualElement name="icon" class="icon"/><ui:VisualElement name="bar" class="bar"/></ui:Button><ui:Button name="quick3" class="slot"><ui:Label name="count" class="count"/><ui:VisualElement name="icon" class="icon"/><ui:VisualElement name="bar" class="bar"/></ui:Button><ui:Button name="quick4" class="slot"><ui:Label name="count" class="count"/><ui:VisualElement name="icon" class="icon"/><ui:VisualElement name="bar" class="bar"/></ui:Button></ui:VisualElement>
     <ui:VisualElement name="bag" class="panel">

@@ -15,8 +15,6 @@ namespace FishingPrototype.Editor
         const string prefabFolder = "Assets/Externals/Prefabs/";
         const string materialPath = "Assets/Externals/Materials/Material_CombatLine.mat";
         const string soundPath = "Assets/Externals/Sounds/Audio_Capture.wav";
-        static Color panel = new Color(0.035f, 0.065f, 0.085f, 0.94f);
-        static Color accent = new Color(0.25f, 0.9f, 0.77f);
 
         public static GameObject Prefab(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(prefabFolder + "Prefab_" + name + ".prefab");
         static GameObject Save(GameObject root, string name)
@@ -51,7 +49,7 @@ namespace FishingPrototype.Editor
             var stage = systems.GetComponent<StageDirector>(); stage.player = player; stage.rod = player.GetComponentInChildren<FishingRodController>();
             stage.mapEntry = level.transform.Find("Point_MapEntry");
             stage.mapExit = level.transform.Find("Point_MapExit");
-            var hud = hudObject.GetComponent<CombatHud>(); hud.player = player; hud.health = player.GetComponent<PlayerHealth>(); hud.rod = stage.rod; hud.stage = stage;
+            var hud = hudObject.GetComponent<CombatHud>(); hud.rod = stage.rod;
             foreach (var component in new Component[] { follow, stage, hud })
             { EditorUtility.SetDirty(component); PrefabUtility.RecordPrefabInstancePropertyModifications(component); }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets(); Check();
@@ -177,31 +175,15 @@ namespace FishingPrototype.Editor
         {
             var text=Rect(parent,name,x,y,width,height).gameObject.AddComponent<Text>();text.font=CombatAuthoring.KoreanFont;text.fontSize=size;text.color=new Color(0.9f,0.96f,0.97f);text.text=value;text.raycastTarget=false;text.verticalOverflow=VerticalWrapMode.Overflow;return text;
         }
-        static Text LocalText(Transform parent,string key,float x,float y,float w,float h,int size)
-        {var text=Text(parent,"Text_"+key.Replace('.','_'),x,y,w,h,CombatText.Get(key),size);text.gameObject.AddComponent<LocalizedText>().textKey=key;return text;}
         static Image Image(Transform parent,string name,float x,float y,float w,float h,Color color)
         {var image=Rect(parent,name,x,y,w,h).gameObject.AddComponent<Image>();image.color=color;image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Externals/Textures/Combat/Sprite_Rod_00.png");image.raycastTarget=false;return image;}
         static void Fill(Image image){image.type=UnityEngine.UI.Image.Type.Filled;image.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;image.fillOrigin=0;}
         static void BuildHud()
         {
             if(Prefab("Hud"))return;
-            var go=new GameObject("Canvas_CombatHud",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
-            go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;go.GetComponent<Canvas>().sortingOrder=100;
-            var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=0.5f;
-            var hud=go.AddComponent<CombatHud>();var root=go.transform;
-            Image(root,"Image_HealthPanel",24,24,300,100,panel);Image(root,"Image_HealthAccent",24,24,4,100,accent);
-            LocalText(root,"player.name",42,34,170,30,23);hud.healthText=Text(root,"Text_HealthValue",220,40,90,24,CombatText.Format("hud.health_value",100,100),14);
-            Image(root,"Image_HealthBackground",42,76,264,12,new Color(0.15f,0.22f,0.25f));hud.healthFill=Image(root,"Image_HealthFill",42,76,264,12,accent);Fill(hud.healthFill);
-            LocalText(root,"hud.tip",42,96,264,22,14);
-            hud.poisonPanel=Image(root,"Image_PoisonPanel",24,132,300,36,new Color(0.15f,0.24f,0.09f,0.95f)).gameObject;
-            hud.poisonText=Text(hud.poisonPanel.transform,"Text_Poison",14,6,285,25,CombatText.Format("hud.poison",2f),14);hud.poisonPanel.SetActive(false);
-            Image(root,"Image_ObjectivePanel",866,24,390,92,panel);LocalText(root,"hud.objective",884,34,350,25,14);hud.objectiveText=Text(root,"Text_Objective",884,60,350,48,CombatText.Format("road.progress",1,0),18);
-            hud.capturePanel=Image(root,"Image_CapturePanel",490,435,300,55,panel).gameObject;LocalText(hud.capturePanel.transform,"hud.capture_heavy",14,7,270,24,14);
-            hud.captureFill=Image(hud.capturePanel.transform,"Image_CaptureFill",14,38,272,5,accent);Fill(hud.captureFill);hud.capturePanel.SetActive(false);
-            Image(root,"Image_EquipmentPanel",24,620,320,76,panel);hud.heldText=Text(root,"Text_Held",40,630,290,27,CombatText.Format("hud.equipped",CombatText.Get("equipment.bobber")),18);
-            hud.controlsText=Text(root,"Text_Controls",40,661,290,26,CombatText.Get("hud.attack_controls"),14);hud.helpToggleText=Text(root,"Text_HelpToggle",1045,663,215,30,CombatText.Format("hud.help_toggle",CombatText.Get("ui.open")),18);
-            hud.helpPanel=Image(root,"Image_HelpPanel",390,170,500,300,panel).gameObject;Image(hud.helpPanel.transform,"Image_HelpAccent",0,0,500,3,accent);
-            LocalText(hud.helpPanel.transform,"hud.help_title",24,22,450,35,23);LocalText(hud.helpPanel.transform,"hud.help_body",24,75,450,220,18);hud.helpPanel.SetActive(false);Save(go,"Hud"); FishingChecks.Configure();
+            var go = new GameObject("Canvas_CombatHud", typeof(RectTransform), typeof(CombatHud));
+            Save(go, "Hud");
+            FishingChecks.Configure();
         }
 
         public static void UpgradePlayer()

@@ -23,7 +23,6 @@ namespace FishingPrototype
         [Min(5f)] public float cleanupBehindDistance = 20f;
         public Vector2 warningOffset = new Vector2(0, -0.85f);
         public float heavySpawnOffset = 0.2f;
-        public string ObjectiveText { get; private set; } = "";
         public bool IsTransitioning { get; private set; }
         public int MapNumber => mapNumber;
         static int mapNumber = 1;
@@ -57,7 +56,6 @@ namespace FishingPrototype
         {
             if (IsTransitioning || !player.Body.simulated) return;
             CleanupEnemies();
-            ObjectiveText = CombatText.Format("road.progress", mapNumber, LivingCount());
             if (player.transform.position.x >= mapExit.position.x) GoToNextMap();
         }
 
@@ -72,7 +70,6 @@ namespace FishingPrototype
             incomingHealth = player.GetComponent<PlayerHealth>().Health;
             mapNumber++;
             player.ControlsLocked = true;
-            ObjectiveText = CombatText.Get("road.transition");
             SceneManager.LoadSceneAsync(nextScene, LoadSceneMode.Single);
         }
 

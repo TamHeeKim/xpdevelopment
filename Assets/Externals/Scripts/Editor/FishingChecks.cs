@@ -34,9 +34,6 @@ namespace FishingPrototype.Editor
                 doc.panelSettings = panel;
                 doc.visualTreeAsset = Resources.Load<VisualTreeAsset>("FishingHud");
                 doc.sortingOrder = 110;
-                foreach (var name in new[] {"Image_HealthPanel","Image_HealthAccent","Image_HealthBackground","Image_HealthFill",
-                    "Text_player_name","Text_HealthValue","Text_hud_tip","Image_EquipmentPanel","Text_Controls","Text_Held"})
-                    root.transform.Find(name).gameObject.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(root, hudPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
@@ -112,7 +109,7 @@ namespace FishingPrototype.Editor
                 if (!Resources.Load<Texture2D>(f.id) || string.IsNullOrWhiteSpace(CombatText.Get(f.id+".effect"))) throw new Exception(f.id);
             var doc = AssetDatabase.LoadAssetAtPath<GameObject>(hudPath).GetComponent<UIDocument>();
             var tree = doc.visualTreeAsset.CloneTree();
-            if (!doc.panelSettings || tree.Query<Button>(className:"slot").ToList().Count != 19 ||
+            if (doc.transform.childCount != 0 || tree.Q<Label>("poison") == null || !doc.panelSettings || tree.Query<Button>(className:"slot").ToList().Count != 19 ||
                 !AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Externals/Prefabs/Prefab_Level.prefab").GetComponentInChildren<FishingZone>())
                 throw new Exception("낚시 HUD 또는 지면 연결 오류");
             CheckWhip();

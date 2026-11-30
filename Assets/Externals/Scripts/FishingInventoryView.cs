@@ -12,6 +12,8 @@ namespace FishingPrototype
         readonly Button[] quickButtons = new Button[5], cells = new Button[12];
         Button equippedButton, baitButton;
         PlayerHealth playerHealth;
+        PoisonStatus poisonStatus;
+        Label poisonLabel;
         bool uiPointer;
         float nextZoneCheck;
         bool inZone;
@@ -23,6 +25,8 @@ namespace FishingPrototype
             baitIcon = Resources.Load<Texture2D>("Bait");
             screen.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>("KoreanUI"));
             playerHealth = player.GetComponent<PlayerHealth>();
+            poisonStatus = player.GetComponent<PoisonStatus>();
+            poisonLabel = screen.Q<Label>("poison");
             foreach (var pair in new[] { ("bagTitle","bag"), ("equippedTitle","equipped"), ("baitTitle","bait"), ("itemsTitle","items"),
                 ("warning","full"), ("sort","sort"), ("equip","equip"), ("keep","keep"), ("discard","discard") })
                 screen.Q<TextElement>(pair.Item1).text = CombatText.Get("fishing." + pair.Item2);
@@ -86,6 +90,9 @@ namespace FishingPrototype
         void RefreshFishingHud()
         {
             if (screen == null || inventory == null) return;
+            bool poisoned = poisonStatus && poisonStatus.until > Time.time;
+            Visible(poisonLabel, poisoned);
+            if (poisoned) poisonLabel.text = CombatText.Format("hud.poison", poisonStatus.until - Time.time);
             var current = inventory.equipped;
             if (selection != null && selection != current && !inventory.bag.Contains(selection)) selection = null;
             screen.Q<Label>("health").text = CombatText.Format("hud.health_value", Mathf.CeilToInt(playerHealth.Health), Mathf.CeilToInt(playerHealth.maxHealth));
