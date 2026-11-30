@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace FishingPrototype
 {
-    public sealed class FishingRodController : MonoBehaviour
+    public sealed partial class FishingRodController : MonoBehaviour
     {
         private enum RodState { Idle, Attacking, Extending, Catching, Pulling, Held, Slamming, Throwing }
         [Header("연결")]
@@ -47,7 +47,7 @@ namespace FishingPrototype
         private float CatchTimeout => UsesSheet ? statDefinition.Values.catchInputTimeout : catchInputTimeout;
         public bool CapturePending => state == RodState.Extending || state == RodState.Catching || state == RodState.Pulling;
         public string HeldName => hooked ? hooked.DisplayName : "";
-        public string EquipmentName => CombatText.Get("equipment.bobber");
+        public string EquipmentName => inventory?.equipped == null ? CombatText.Get("equipment.bobber") : CombatText.Get(inventory.equipped.data.id);
         private RodState state;
         private HookableBody target, hooked, slamTarget;
         private float connectedAt, attackUntil = float.NegativeInfinity, attackStarted, attackTotal, hitAt, slamStarted, slamAttack;
@@ -69,6 +69,7 @@ namespace FishingPrototype
                 throw new System.InvalidOperationException("플레이어 전투 프리팹 연결을 확인하세요.");
             rodPosition = rodVisual.localPosition; rodScale = rodVisual.localScale; rodAngles = rodVisual.localEulerAngles;
             tipVisual = tipBody.GetComponent<SpriteRenderer>();
+            SetupFishing();
             if (strikeLine) strikeLine.enabled = false;
             tipCollider.enabled = false;
             tipBody.bodyType = RigidbodyType2D.Kinematic;
@@ -79,6 +80,14 @@ namespace FishingPrototype
         {
             if (!player.Body || !player.Body.simulated) { Interrupt(); return; }
             UpdateRodVisual();
+            var keys = Keyboard.current;
+            bool fishingInput = HandleFishing(keys, keys?.spaceKey.wasPressedThisFrame ?? false,
+                keys?.tabKey.wasPressedThisFrame ?? false, keys?.escapeKey.wasPressedThisFrame ?? false);
+            if (fishingInput || PointerOverFishingHud())
+            {
+                UpdateTargetOutline(null);
+                return;
+            }
             Vector2 cursor = Camera.main ? GetCursorWorldPosition(Camera.main, Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero) : RodAnchor + aim;
             if ((cursor - player.Body.position).sqrMagnitude > 0.0001f) aim = (cursor - player.Body.position).normalized;
             if (!player.ControlsLocked)
@@ -86,7 +95,7 @@ namespace FishingPrototype
                 if (Mouse.current?.leftButton.wasPressedThisFrame ?? false) BeginPress(cursor);
                 else if (Mouse.current?.rightButton.wasPressedThisFrame ?? false) BeginCapture(cursor);
             }
-            UpdateTargetOutline(state == RodState.Idle && !player.ControlsLocked ? SelectCatchTarget(cursor) : null);
+            UpdateTargetOutline(state == RodState.Idle && inventory.equipped == null && !player.ControlsLocked ? SelectCatchTarget(cursor) : null);
         }
         private Vector2 GetCursorWorldPosition(Camera camera, Vector2 screenPosition)
         {
@@ -98,7 +107,8 @@ namespace FishingPrototype
         private void FixedUpdate()
         {
             if (!player.Body || !player.Body.simulated) return;
-            if (state == RodState.Attacking) TickAttack();
+            if (Fishing) PositionFishingTip();
+            else if (state == RodState.Attacking) TickAttack();
             else if (CapturePending) TickCapture();
             else if (state == RodState.Held)
             {
@@ -118,12 +128,16 @@ namespace FishingPrototype
         private void LateUpdate()
         {
             if (tipBody) tipBody.transform.position = tipPosition;
+            if (inventory != null) UpdateFishVisual();
             if (tipVisual) tipVisual.enabled = !bodyClaimed;
+            if (strikeLine && strikeLine.enabled && Time.time >= blastUntil) strikeLine.enabled = false;
             DrawLine();
+            RefreshFishingHud();
         }
         private void UpdateRodVisual()
         {
             if (Mathf.Abs(player.Body.linearVelocity.x) > 0.2f) rodFacing = Mathf.Sign(player.Body.linearVelocity.x);
+            if (Fishing && Mathf.Abs(player.Body.linearVelocity.x) <= .2f) rodFacing = facingAtCast;
             rodVisual.localPosition = new Vector3(rodPosition.x * rodFacing, rodPosition.y, rodPosition.z);
             rodVisual.localRotation = Quaternion.Euler(rodAngles.x, rodAngles.y, rodAngles.z * rodFacing);
             rodVisual.localScale = new Vector3(rodScale.x * rodFacing, rodScale.y, rodScale.z);
@@ -158,7 +172,7 @@ namespace FishingPrototype
         }
         public void BeginPress(Vector2 cursor)
         {
-            if (player.ControlsLocked) return;
+            if (Fishing || MenuOpen || player.ControlsLocked) return;
             if (CapturePending) { CancelCapture(); return; }
             if (state == RodState.Held)
             {
@@ -169,7 +183,8 @@ namespace FishingPrototype
         }
         public void BeginCapture(Vector2 cursor)
         {
-            if (player.ControlsLocked) return;
+            if (Fishing || MenuOpen || player.ControlsLocked) return;
+            if (inventory?.equipped != null) return;
             if (state == RodState.Held) { ThrowHeld(cursor - player.Body.position); return; }
             if (state == RodState.Catching) { state = RodState.Pulling; return; }
             if (state != RodState.Idle) return;
@@ -229,9 +244,9 @@ namespace FishingPrototype
                     {
                         if (col.isTrigger) continue;
                         var body = col.GetComponentInParent<HookableBody>();
-                        if (Alive(body) && body.kind == HookableBody.BodyKind.Enemy && hits.Add(body))
-                        { body.ReceiveDamage(Attack); body.GetComponent<TangEnemyAI>()?.Stun(); }
+                        if (Alive(body) && body.kind == HookableBody.BodyKind.Enemy) hits.Add(body);
                     }
+                    ApplyWhipHits(hits);
                 }
                 tipPosition = Vector2.Lerp(attackEnd, RodAnchor + aim * idleLength, Mathf.InverseLerp(hitAt, attackUntil, Time.time));
             }
@@ -283,7 +298,7 @@ namespace FishingPrototype
             }
             bodyClaimed = false; hooked = target = slamTarget = null; state = RodState.Idle;
         }
-        public void OnPhysicalHit() { if (CapturePending) CancelCapture(); }
+        public void OnPhysicalHit() { phase = FishingPhase.Idle; if (CapturePending) CancelCapture(); }
         public void BeginSlam()
         {
             if (state != RodState.Held || !Alive(hooked) || !player.Grounded || hooked.GetComponent<Shuriken>()) return;
@@ -404,8 +419,9 @@ namespace FishingPrototype
         }
         public void Interrupt()
         {
-            CancelCapture(); attackUntil = float.NegativeInfinity;
+            phase = FishingPhase.Idle; CloseMenu(); CancelCapture(); attackUntil = float.NegativeInfinity;
         }
+        private void OnDestroy() => ReleaseFishIcons();
         private void OnDisable() { Interrupt(); }
         private void UpdateTargetOutline(HookableBody body)
         {
@@ -433,7 +449,7 @@ namespace FishingPrototype
             Vector2 end = bodyClaimed && target ? (Vector2)target.transform.position : tipPosition;
             Vector2 start = RodAnchor;
             float distance = Vector2.Distance(start, end);
-            float slack = 0.1f;
+            float slack = Fishing ? Mathf.Clamp01(1 - Mathf.Abs(player.Body.position.x - originX) / Mathf.Max(.01f, Rules.fishingMoveRange)) * .8f : .1f;
             Vector2 control = (start + end) * 0.5f + Vector2.down * (0.08f + slack * 0.35f);
             if (!bodyClaimed && Time.time - castStarted < 0.42f)
             {

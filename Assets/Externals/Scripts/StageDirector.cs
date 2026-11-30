@@ -67,6 +67,7 @@ namespace FishingPrototype
             IsTransitioning = true;
             StopAllCoroutines();
             if (spawnWarning) Destroy(spawnWarning);
+            rod.CarryInventoryToNextMap();
             rod.Interrupt();
             incomingHealth = player.GetComponent<PlayerHealth>().Health;
             mapNumber++;

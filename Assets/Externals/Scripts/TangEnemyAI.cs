@@ -53,7 +53,7 @@ namespace FishingPrototype
         {
             body = GetComponent<HookableBody>(); visual = GetComponent<SpriteRenderer>();
             if (attackVisual) { visualPosition = attackVisual.localPosition; visualRotation = attackVisual.localRotation; }
-            if (model) modelRotation = model.localRotation;
+            if (model) { modelRotation = model.localRotation; modelHome = model.localPosition; }
             facingParts = GetComponentsInChildren<SpriteRenderer>();
             partPositions = new Vector3[facingParts.Length]; partFlips = new bool[facingParts.Length];
             for (int i = 0; i < facingParts.Length; i++)
@@ -138,6 +138,18 @@ namespace FishingPrototype
             // 연결 후 취소된 적은 최초 감지 대신 현재 거리로 행동을 다시 판단합니다.
             engaged = true;
         }
+        float rootedUntil;
+        Vector3 modelHome;
+        public void RestrictMovement(float duration)
+        {
+            if (!body) body = GetComponent<HookableBody>();
+            if (Time.time >= rootedUntil) Move(0);
+            rootedUntil = Time.time + duration;
+        }
+        void LateUpdate()
+        {
+            if (model) model.localPosition = modelHome + Vector3.right * (Time.time < rootedUntil ? Mathf.Sin(Time.time * 32) * .04f : 0);
+        }
         void MoveWithSeparation(float speed)
         {
             float correction = 0;
@@ -192,7 +204,7 @@ namespace FishingPrototype
             }
         }
         void EnterRecovery() { state = ActionState.Recovery; until = Time.time + attackRecoveryTime; }
-        void Move(float speed) { body.Body.linearVelocity = new Vector2(speed, body.Body.linearVelocity.y); }
+        void Move(float speed) { if (Time.time < rootedUntil) return; body.Body.linearVelocity = new Vector2(speed, body.Body.linearVelocity.y); }
         void EndSpray() { if (spray) Destroy(spray.gameObject); spray = null; }
         void ResetPose()
         {

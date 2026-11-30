@@ -1,0 +1,41 @@
+{
+  "fishingWaitTimeMin": 2,
+  "fishingWaitTimeMax": 4,
+  "biteInputTime": 2,
+  "fishingCastTime": 0.35,
+  "fishingReturnTime": 0.3,
+  "fishingMoveSpeedMultiplier": 0.5,
+  "fishingMoveRange": 3,
+  "baitConsumption": 1,
+  "baits": [
+    {
+      "id": "basic",
+      "rank": 0,
+      "startCount": 20
+    }
+  ],
+  "fish": [
+    {
+      "id": "F001",
+      "damage": 1.2,
+      "durability": 7,
+      "weight": 1
+    },
+    {
+      "id": "F002",
+      "damage": 0.7,
+      "durability": 5,
+      "weight": 1,
+      "blastDamage": 1.5,
+      "blastRadius": 1.615,
+      "maxScale": 1.5
+    },
+    {
+      "id": "F003",
+      "damage": 1,
+      "durability": 3,
+      "weight": 1,
+      "rootTime": 3
+    }
+  ]
+}

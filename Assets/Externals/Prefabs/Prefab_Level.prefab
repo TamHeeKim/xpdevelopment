@@ -1344,6 +1344,7 @@ GameObject:
   - component: {fileID: 6016958253034503940}
   - component: {fileID: 8758665779083593113}
   - component: {fileID: 3697405938872196014}
+  - component: {fileID: 8245579131221}
   m_Layer: 0
   m_Name: Environment_Ground
   m_TagString: Untagged
@@ -2480,3 +2481,15 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 939609850761246481, guid: dcc6bb31c88e07c4fabd7f43e57179c8, type: 3}
   m_PrefabInstance: {fileID: 7305031022167830271}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8245579131221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6104974643662913473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea65501e0cd74ca4aefb35914740491d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:

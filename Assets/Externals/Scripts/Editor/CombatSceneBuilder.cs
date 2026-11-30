@@ -145,7 +145,7 @@ namespace FishingPrototype.Editor
             for(int i=-3;i<=12;i++)Visual("Sprite_DistanceMarker_"+i,new Vector2(i*4f,-1.85f),new Vector2(0.04f,0.35f),new Color(0.2f,0.28f,0.34f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=-2;
             Visual("Sprite_Sea",new Vector2(17,-4.15f),new Vector2(78,2.15f),new Color(0.06f,0.3f,0.5f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=-4;
             Visual("Sprite_SeaSurface",new Vector2(17,-3.18f),new Vector2(78,0.12f),new Color(0.2f,0.72f,0.9f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=-3;
-            var ground=Visual("Environment_Ground",new Vector2(17,-2.65f),new Vector2(78,1.25f),new Color(0.13f,0.18f,0.22f),level.transform);ground.AddComponent<BoxCollider2D>();
+            var ground=Visual("Environment_Ground",new Vector2(17,-2.65f),new Vector2(78,1.25f),new Color(0.13f,0.18f,0.22f),level.transform);ground.AddComponent<BoxCollider2D>();ground.AddComponent<FishingZone>();
             Visual("Sprite_GroundEdge",new Vector2(17,-2f),new Vector2(78,0.08f),new Color(0.33f,0.78f,0.68f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=1;
             Point(level,"Point_MapEntry",-8,-1.15f);
             Point(level,"Point_MapExit",44,-1.15f);
@@ -201,7 +201,7 @@ namespace FishingPrototype.Editor
             Image(root,"Image_EquipmentPanel",24,620,320,76,panel);hud.heldText=Text(root,"Text_Held",40,630,290,27,CombatText.Format("hud.equipped",CombatText.Get("equipment.bobber")),18);
             hud.controlsText=Text(root,"Text_Controls",40,661,290,26,CombatText.Get("hud.attack_controls"),14);hud.helpToggleText=Text(root,"Text_HelpToggle",1045,663,215,30,CombatText.Format("hud.help_toggle",CombatText.Get("ui.open")),18);
             hud.helpPanel=Image(root,"Image_HelpPanel",390,170,500,300,panel).gameObject;Image(hud.helpPanel.transform,"Image_HelpAccent",0,0,500,3,accent);
-            LocalText(hud.helpPanel.transform,"hud.help_title",24,22,450,35,23);LocalText(hud.helpPanel.transform,"hud.help_body",24,75,450,220,18);hud.helpPanel.SetActive(false);Save(go,"Hud");
+            LocalText(hud.helpPanel.transform,"hud.help_title",24,22,450,35,23);LocalText(hud.helpPanel.transform,"hud.help_body",24,75,450,220,18);hud.helpPanel.SetActive(false);Save(go,"Hud"); FishingChecks.Configure();
         }
 
         public static void UpgradePlayer()

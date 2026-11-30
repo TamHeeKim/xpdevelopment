@@ -15,10 +15,11 @@ namespace FishingPrototype
         [Header("게이지와 패널")]
         public Image healthFill, captureFill;
         public GameObject poisonPanel, capturePanel, helpPanel;
+        void Start() { rod.BindHud(GetComponent<UnityEngine.UIElements.UIDocument>()); }
         bool help;
         void Update()
         {
-            if (Keyboard.current?.hKey.wasPressedThisFrame ?? false) help = !help;
+            if (Time.timeScale > 0 && (Keyboard.current?.hKey.wasPressedThisFrame ?? false)) help = !help;
             helpPanel.SetActive(help);
             healthText.text = CombatText.Format("hud.health_value", Mathf.CeilToInt(health.Health), Mathf.CeilToInt(health.maxHealth));
             healthFill.fillAmount = Mathf.Clamp01(health.Health / health.maxHealth);

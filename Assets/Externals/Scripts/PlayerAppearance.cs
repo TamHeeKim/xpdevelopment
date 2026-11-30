@@ -42,6 +42,7 @@ namespace FishingPrototype
             if (!player.Body.simulated) return;
             float speed = player.Body.linearVelocity.x;
             if (Mathf.Abs(speed) > 0.2f) facing = Mathf.Sign(speed);
+            if (player.Rod && player.Rod.Fishing && Mathf.Abs(speed) <= .2f) facing = player.Rod.CastFacing;
             if (meshes.Length > 0)
             {
                 model.localRotation = Quaternion.Euler(0f, facing < 0f ? 180f : 0f, 0f) * modelRotation;

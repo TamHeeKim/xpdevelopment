@@ -1,0 +1,28 @@
+#screen { flex-grow: 1; color: rgb(245,246,248); font-size: 16px; }
+.panel, #hp, .slot { border-radius: 7px; background-color: rgb(64,71,84); }
+.panel { position: absolute; padding: 14px; border-width: 1px; border-color: rgb(140,151,162); }
+#hp { position: absolute; left: 2.5%; top: 4%; width: 240px; height: 23px; overflow: hidden; }
+#fill { height: 100%; background-color: rgb(211,90,111); }
+#health { position: absolute; top: 0; left: 0; margin: 0; padding: 0; font-size: 15px; width: 100%; height: 100%; -unity-text-align: middle-center; -unity-font-style: bold; }
+#notice { position: absolute; bottom: 6%; align-self: center; background-color: rgba(40,45,52,0.9); border-radius: 5px; padding: 6px 14px; }
+#hotbar { position: absolute; left: 2.5%; bottom: 4%; flex-direction: row; }
+.slot { width: 62px; height: 62px; padding: 5px; margin: 2px; border-width: 2px; border-color: rgb(112,122,134); background-color: rgb(50,55,66); align-items: center; justify-content: center; }
+.slot:hover { border-color: rgb(222,230,235); }
+.slot.active { border-color: rgb(238,190,69); }
+.count { position: absolute; top: 2px; right: 4px; font-size: 13px; }
+#hotbar .count { left: 4px; right: auto; }
+.icon { width: 60%; height: 55%; -unity-background-scale-mode: scale-to-fit; }
+.bar { position: absolute; left: 5%; bottom: 5%; height: 5px; background-color: rgb(122,191,149); }
+#bag { right: 3%; top: 12%; width: 368px; }
+.row { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#grid { flex-direction: row; flex-wrap: wrap; }
+#grid .slot { width: 80px; height: 72px; background-color: rgb(87,96,110); }
+#detail { right: 3%; margin-right: 377px; top: 33%; width: 220px; }
+#description { white-space: normal; }
+#choice { align-self: center; top: 39%; width: 300px; }
+Button { color: rgb(245,246,248); background-color: rgb(84,92,106); }
+Label { color: rgb(245,246,248); }
+
+
+#close, #sort, #equip, #keep, #discard { padding: 3px 8px; min-height: 25px; font-size: 14px; border-radius: 4px; }
+#close { background-color: rgba(0,0,0,0); border-width: 0; font-size: 20px; }

@@ -17,7 +17,7 @@ namespace FishingPrototype
 
         private void Update()
         {
-            if ((Keyboard.current?.rKey.wasPressedThisFrame ?? false) && !(FindFirstObjectByType<StageDirector>()?.IsTransitioning ?? false))
+            if (Time.timeScale > 0 && (Keyboard.current?.rKey.wasPressedThisFrame ?? false) && !(FindFirstObjectByType<StageDirector>()?.IsTransitioning ?? false))
                 Reload();
         }
 

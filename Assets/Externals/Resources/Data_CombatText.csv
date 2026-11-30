@@ -23,6 +23,10 @@ hud.help_body,"A / D   이동       W   점프
 연결 중 좌클릭   포획 취소
 포획 후 좌클릭   지상 내려찍기 / 우클릭   던지기
 수리검   우클릭 즉시 포획 → 좌클릭·우클릭 투척
+Space   낚시·입질 / Esc   취소 / B   미끼 변경
+Tab   인벤토리 / 1~5   퀵슬롯 장착·해제
+가방에서 아이템 선택 후 퀵슬롯 클릭으로 등록
+빈칸 선택 후 퀵슬롯 클릭으로 등록 해제
 오른쪽 끝   다음 맵 / R   현재 맵 재시작",
 status.hooked_suffix,  [포획 중],
 hud.poison,중독 · 이동속도 감소   {0:0.0}초,
@@ -37,3 +41,35 @@ hud.capture_controls,좌클릭: 포획 취소  /  다시 우클릭: 당기기,
 road.progress,맵 {0} · 오른쪽으로 계속 이동  |  주변 적 {1}명,
 road.transition,다음 맵으로 이동 중…,
 road.next,다음 맵 →,
+F001,잉어,
+F002,당가복,
+F003,메기,
+F001.grade,일반,
+F002.grade,고급,
+F003.grade,일반,
+F001.effect,기본 채찍 공격을 강화한다.,
+F002.effect,마지막 적중 시 주변 적에게 폭발 피해를 준다.,
+F003.effect,적중한 적의 자발적인 이동을 잠시 제한한다.,
+bait.basic,기본 미끼,
+fishing.bag,인벤토리,
+fishing.equipped,장착 물고기,
+fishing.bait,사용 미끼,
+fishing.items,보유 아이템,
+fishing.sort,자동 정렬,
+fishing.equip,장착 / 해제,
+fishing.keep,기존 아이템 유지,
+fishing.discard,기존 아이템 삭제 후 낚시,
+fishing.full,인벤토리 공간이 부족합니다.,
+fishing.start,Space  낚시   ·   Tab  인벤토리,
+fishing.wait,낚시 중   ·   Esc  취소,
+fishing.bite,입질!   Space  낚기,
+fishing.caught,{0} 획득 · 장착,
+fishing.miss,물고기를 놓쳤습니다.,
+fishing.empty,미끼가 없습니다.,
+fishing.zone,여기서는 낚시할 수 없습니다.,
+fishing.details,"{0}  ·  {1}
+
+공격력  ×{2}
+내구도  {3}/{4}
+
+{5}",
