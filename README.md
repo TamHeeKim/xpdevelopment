@@ -136,3 +136,5 @@ WF 전투 이펙트는 우클릭으로 찌가 대상에 걸리는 위치, 내려
 피그마 오른쪽 아래 UI spec의 한지 패널과 먹선 슬롯 이미지는 Assets/Externals/Textures/FishingUI에 있습니다. 체력바는 고정된 채움 이미지를 현재 체력만큼 왼쪽부터 표시합니다.
 
 다리에서 낚시하면 바라보는 방향의 앞 난간 너머 수면에 찌가 뜹니다.
+
+캐릭터 애니메이션 원본은 Assets/Externals/Models/WF/Animation 아래 FisherMan과 TangDisciple 폴더에서 확인할 수 있습니다.
