@@ -13,6 +13,15 @@ namespace FishingPrototype.Editor
         [MenuItem("낚싯대 전투/플레이어 아트 연결 검사")]
         public static void Run()
         {
+            foreach (var prefab in new[] { "Player", "PoisonEnemy", "ShurikenEnemy" })
+            {
+                var animator = CombatSceneBuilder.Prefab(prefab).GetComponentInChildren<Animator>();
+                if (!animator || !animator.runtimeAnimatorController) throw new Exception(prefab + " 애니메이터 연결 오류");
+                foreach (var clip in animator.runtimeAnimatorController.animationClips)
+                    foreach (var binding in AnimationUtility.GetCurveBindings(clip))
+                        if (!animator.transform.Find(binding.path))
+                            throw new Exception(clip.name + " 본 경로 오류 " + binding.path);
+            }
             var player = UnityEngine.Object.Instantiate(CombatSceneBuilder.Prefab("Player"));
             try
             {
