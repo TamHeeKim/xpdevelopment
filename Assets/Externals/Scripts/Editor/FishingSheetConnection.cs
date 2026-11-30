@@ -15,9 +15,17 @@ namespace FishingPrototype.Editor
         public const string workbook = "https://docs.google.com/spreadsheets/d/1rO5iXG1XNS2CY8Js2cXDj8HNosyBWsU3dRWBumo3cZU";
         const string path = "Assets/Externals/Resources/Data_FishingBalance.asset";
         static bool busy;
+        static double nextRefresh;
         static FishingSheetConnection()
         {
             if (!Application.isBatchMode) EditorApplication.delayCall += Refresh;
+            EditorApplication.update += Poll;
+        }
+
+        static void Poll()
+        {
+            if (EditorApplication.isPlaying && !EditorApplication.isCompiling && !busy &&
+                EditorApplication.timeSinceStartup >= nextRefresh) Refresh();
         }
         [MenuItem("XP/낚시/원본 시트 열기")]
         static void Open() => Application.OpenURL(workbook + "/edit");
@@ -29,12 +37,12 @@ namespace FishingPrototype.Editor
             busy = true;
             try { await Download(); }
             catch (Exception e) { Debug.LogWarning("낚시 시트 갱신 실패. 기존 데이터를 유지합니다. " + e.Message); }
-            finally { busy = false; }
+            finally { nextRefresh = EditorApplication.timeSinceStartup + 5; busy = false; }
         }
         public static async Task Download()
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-            string Url(string tab) => workbook + "/gviz/tq?tqx=out:csv&headers=1&sheet=" + Uri.EscapeDataString(tab);
+            string Url(string tab) => workbook + "/gviz/tq?tqx=out:csv&headers=1&sheet=" + Uri.EscapeDataString(tab) + "&refresh=" + DateTime.UtcNow.Ticks;
             var csv = await Task.WhenAll(http.GetStringAsync(Url("물고기")), http.GetStringAsync(Url("미끼")));
             Import(csv[0], csv[1]);
         }
@@ -89,6 +97,9 @@ namespace FishingPrototype.Editor
             asset.values = values;
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
+            if (Application.isPlaying)
+                foreach (var rod in UnityEngine.Object.FindObjectsByType<FishingRodController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    rod.ApplyFishingBalance(values);
         }
     }
 }

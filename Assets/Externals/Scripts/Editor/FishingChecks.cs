@@ -123,7 +123,18 @@ namespace FishingPrototype.Editor
             if (bag.Store() || bag.equipped == null || bag.bag.Count != 11) throw new Exception("가득 찬 가방에서 장착 보호");
             bag.equipped = new CaughtFish(bag.bag[0].data) { durability = bag.bag[0].durability };
             if (!bag.Store() || bag.Stacks.Count() != 11) throw new Exception("빈칸 없이 같은 내구도 중첩");
-            while (bag.selected >= 0) bag.SpendBait();
+            var updated = JsonUtility.FromJson<FishingData>(JsonUtility.ToJson(rules));
+            var owned = new CaughtFish(rules.fish[0]) { durability = 2 };
+            bag.bag.Clear(); bag.equipped = owned; bag.quick[0] = owned;
+            updated.fish[0].damage = 2.25f;
+            updated.fish[0].durability = 1;
+            updated.baitConsumption = bag.bait[0] + 1;
+            bag.ApplyBalance(updated);
+            if (bag.quick[0] != owned || owned.data.damage != 2.25f || owned.durability != 1 || bag.selected >= 0)
+                throw new Exception("시트 자동 반영 및 장착 개체 보존");
+            int before = bag.bait[0];
+            bag.SpendBait(0, 1);
+            if (bag.bait[0] != before - 1) throw new Exception("진행 중인 낚시의 미끼 비용 보존");
             if (bag.bait.Any(n => n < 0)) throw new Exception("미끼 소진");
             foreach (var f in rules.fish)
                 if (!Resources.Load<Texture2D>(f.id) || string.IsNullOrWhiteSpace(CombatText.Get(f.id+".effect"))) throw new Exception(f.id);

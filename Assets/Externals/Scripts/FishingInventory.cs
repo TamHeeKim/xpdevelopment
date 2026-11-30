@@ -42,8 +42,13 @@ namespace FishingPrototype
     }
     public sealed class CaughtFish
     {
-        public readonly FishData data;
+        public FishData data { get; private set; }
         public int durability;
+        internal void UpdateData(FishData updated)
+        {
+            data = updated;
+            durability = Mathf.Min(durability, updated.durability);
+        }
         public CaughtFish(FishData data) { this.data = data; durability = data.durability; }
     }
     public sealed class FishingInventory
@@ -65,10 +70,19 @@ namespace FishingPrototype
             selected = Enumerable.Range(0, bait.Length).Where(i => bait[i] >= rules.baitConsumption)
                 .OrderBy(i => rules.baits[i].rank).DefaultIfEmpty(-1).First();
         }
-        public void SpendBait()
+        public void ApplyBalance(FishingData values)
         {
-            bait[selected] -= rules.baitConsumption;
-            if (bait[selected] < rules.baitConsumption) SelectAvailable();
+            foreach (var item in bag) item.UpdateData(values.fish.First(f => f.id == item.data.id));
+            if (equipped != null) equipped.UpdateData(values.fish.First(f => f.id == equipped.data.id));
+            rules.fish = values.fish;
+            rules.baitConsumption = values.baitConsumption;
+            if (selected < 0 || bait[selected] < rules.baitConsumption) SelectAvailable();
+        }
+
+        public void SpendBait(int index, int cost)
+        {
+            bait[index] -= cost;
+            if (selected < 0 || bait[selected] < rules.baitConsumption) SelectAvailable();
         }
         public IEnumerable<IGrouping<(string, int), CaughtFish>> Stacks =>
             bag.GroupBy(f => (f.data.id, f.durability));

@@ -11,6 +11,13 @@ namespace FishingPrototype
         FishingPhase phase;
         FishingInventory inventory;
         static FishingInventory nextMapInventory;
+        int castBaitIndex, castBaitCost;
+
+        public void ApplyFishingBalance(FishingData values)
+        {
+            inventory?.ApplyBalance(values);
+            baitMenu = false;
+        }
         FishingData Rules => inventory.rules;
         float originX, phaseEnd, wait, facingAtCast, messageUntil;
         Vector2 floatPoint, fromPoint;
@@ -33,7 +40,9 @@ namespace FishingPrototype
 
         void SetupFishing()
         {
-            inventory = nextMapInventory ?? new FishingInventory(FishingData.Load());
+            var latest = FishingData.Load();
+            inventory = nextMapInventory ?? new FishingInventory(latest);
+            if (nextMapInventory != null) inventory.ApplyBalance(latest);
             nextMapInventory = null;
             originalTip = tipVisual.sprite;
             originalTipColor = tipVisual.color;
@@ -71,13 +80,13 @@ namespace FishingPrototype
                             phase = FishingPhase.Bite; phaseEnd = Time.time + Rules.biteInputTime;
                             if (captureAudio) captureAudio.Play();
                             break;
-                        case FishingPhase.Bite: inventory.SpendBait(); ShowMessage("fishing.miss"); BeginReturn(); break;
+                        case FishingPhase.Bite: inventory.SpendBait(castBaitIndex, castBaitCost); ShowMessage("fishing.miss"); BeginReturn(); break;
                         case FishingPhase.Return: phase = FishingPhase.Idle; break;
                     }
                 }
                 else if (phase == FishingPhase.Bite && castPressed)
                 {
-                    inventory.SpendBait();
+                    inventory.SpendBait(castBaitIndex, castBaitCost);
                     inventory.equipped = new CaughtFish(Rules.Roll());
                     message = CombatText.Format("fishing.caught", EquipmentName); messageUntil = Time.time + 1.6f;
                     BeginReturn();
@@ -127,6 +136,8 @@ namespace FishingPrototype
         }
         void Cast()
         {
+            castBaitIndex = inventory.selected;
+            castBaitCost = Rules.baitConsumption;
             phase = FishingPhase.Cast; phaseEnd = Time.time + Rules.fishingCastTime;
             originX = player.Body.position.x; facingAtCast = rodFacing;
             fromPoint = tipPosition;

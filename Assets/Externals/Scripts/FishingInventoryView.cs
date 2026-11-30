@@ -42,7 +42,13 @@ namespace FishingPrototype
                 return b;
             }
             Click("close", CloseMenu); Click("keep", CloseMenu);
-            Click("discard", () => { inventory.Discard(); CloseMenu(); Cast(); });
+            Click("discard", () =>
+            {
+                CloseMenu();
+                if (inventory.selected < 0) { ShowMessage("fishing.empty"); return; }
+                inventory.Discard();
+                Cast();
+            });
             Click("sort", () => inventory.bag.Sort((a,b) => a.data.id == b.data.id ? a.durability.CompareTo(b.durability) : string.CompareOrdinal(a.data.id,b.data.id)));
             Click("equip", () => { if (selection != null) Equip(selection); });
             equippedButton = Click("equipped0", () => selection = inventory.equipped);
