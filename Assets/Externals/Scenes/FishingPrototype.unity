@@ -207,17 +207,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3dacd3b962872d4498d7bdee081fd04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishingPrototype.PlayerController
---- !u!114 &371939262 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1352932390557040755, guid: 1c308ba43a378d941b22500986bf9d56, type: 3}
-  m_PrefabInstance: {fileID: 371939258}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a55ba61d121c41d88d5af6712f35db63, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FishingPrototype.PlayerHealth
 --- !u!1001 &545233443
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -348,6 +337,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 4192039188970741414, guid: 96588e3bcdbc4c647b3a30d5dff0fb3d, type: 3}
+      propertyPath: bridgeCourse
+      value: 
+      objectReference: {fileID: 1381677698}
+    - target: {fileID: 4192039188970741414, guid: 96588e3bcdbc4c647b3a30d5dff0fb3d, type: 3}
       propertyPath: firstTrigger
       value: 
       objectReference: {fileID: 0}
@@ -388,17 +381,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 96588e3bcdbc4c647b3a30d5dff0fb3d, type: 3}
---- !u!114 &787670863 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4192039188970741414, guid: 96588e3bcdbc4c647b3a30d5dff0fb3d, type: 3}
-  m_PrefabInstance: {fileID: 787670862}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 51f17996a33b4bea8777207d3b1f5ed9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FishingPrototype.StageDirector
 --- !u!1001 &1340607044
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -410,6 +392,14 @@ PrefabInstance:
     - target: {fileID: 3330205028045129136, guid: cef05a9deb1881f44b7cc8420d3a911f, type: 3}
       propertyPath: m_Name
       value: Environment_Level
+      objectReference: {fileID: 0}
+    - target: {fileID: 4908426404074445064, guid: cef05a9deb1881f44b7cc8420d3a911f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6969204718720692282, guid: cef05a9deb1881f44b7cc8420d3a911f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 51
       objectReference: {fileID: 0}
     - target: {fileID: 8771741323869865207, guid: cef05a9deb1881f44b7cc8420d3a911f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -466,6 +456,74 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7082649192430480685, guid: cef05a9deb1881f44b7cc8420d3a911f, type: 3}
   m_PrefabInstance: {fileID: 1340607044}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1381677697
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1404240571896516437, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_Name
+      value: Prefab_BridgeCourse
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7332291545268961033, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+--- !u!114 &1381677698 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 304144997862474358, guid: e9ad3db70635c144585408c6fdc575b3, type: 3}
+  m_PrefabInstance: {fileID: 1381677697}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29c4d7d32843081438a1686a42efbf19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishingPrototype.BridgeCourse
 --- !u!1001 &1382183388
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -638,3 +696,4 @@ SceneRoots:
   - {fileID: 787670862}
   - {fileID: 1610601619}
   - {fileID: 545233443}
+  - {fileID: 1381677697}

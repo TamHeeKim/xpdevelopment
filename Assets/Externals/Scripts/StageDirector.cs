@@ -11,6 +11,8 @@ namespace FishingPrototype
         public PlayerController player;
         public FishingRodController rod;
         public Transform mapEntry, mapExit;
+        public BridgeCourse bridgeCourse;
+        int nextSection;
         public string nextScene = "Road_02";
         [Header("출현 프리팹")]
         public HookableBody poisonEnemyPrefab, shurikenEnemyPrefab;
@@ -52,7 +54,7 @@ namespace FishingPrototype
                 camera.transform.position = new Vector3(player.transform.position.x + follow.offset.x, follow.offset.y, follow.offset.z);
             if (player.statDefinition) player.statDefinition.Changed += ApplySpawnBalance;
             ApplySpawnBalance();
-            StartCoroutine(SpawnContinuously());
+            if (!bridgeCourse) StartCoroutine(SpawnContinuously());
         }
 
         void ApplySpawnBalance()
@@ -75,6 +77,16 @@ namespace FishingPrototype
         void Update()
         {
             if (IsTransitioning || !player.Body.simulated) return;
+            if (bridgeCourse)
+            {
+                while (nextSection < bridgeCourse.sections.Length &&
+                       player.Body.position.x >= bridgeCourse.sections[nextSection].entry.position.x)
+                {
+                    var section = bridgeCourse.sections[nextSection++];
+                    foreach (var point in section.poisonPoints) SpawnEnemy(poisonEnemyPrefab, point.position);
+                    foreach (var point in section.shurikenPoints) SpawnEnemy(shurikenEnemyPrefab, point.position);
+                }
+            }
             CleanupEnemies();
             if (player.transform.position.x >= mapExit.position.x) GoToNextMap();
         }
@@ -102,8 +114,9 @@ namespace FishingPrototype
             enemies.Clear();
             foreach (var cloud in FindObjectsByType<PoisonCloud>(FindObjectsSortMode.None)) Destroy(cloud.gameObject);
             foreach (var star in FindObjectsByType<Shuriken>(FindObjectsSortMode.None)) Destroy(star.gameObject);
+            nextSection = 0;
             spawnedCount = 0;
-            StartCoroutine(SpawnContinuously());
+            if (!bridgeCourse) StartCoroutine(SpawnContinuously());
         }
 
         IEnumerator SpawnContinuously()
@@ -122,14 +135,19 @@ namespace FishingPrototype
                 if (!player.Body.simulated || !CanSpawnAt(point)) continue;
                 spawnedCount++;
                 bool heavy = shurikenSpawnEvery > 0 && spawnedCount % shurikenSpawnEvery == 0;
-                var enemy = Instantiate(heavy ? shurikenEnemyPrefab : poisonEnemyPrefab,
-                    point + Vector2.up * (heavy ? heavySpawnOffset : 0), Quaternion.identity);
-                enemy.respawnOnDeath = false;
-                enemy.GetComponent<TangEnemyAI>().player = player;
-                enemies.Add(enemy);
-                foreach (var star in FindObjectsByType<Shuriken>(FindObjectsSortMode.None)) star.ConfigureEnemy(enemy.GetComponent<Collider2D>());
+                SpawnEnemy(heavy ? shurikenEnemyPrefab : poisonEnemyPrefab,
+                    point + Vector2.up * (heavy ? heavySpawnOffset : 0));
                 yield return new WaitForSeconds(spawnInterval);
             }
+        }
+
+        void SpawnEnemy(HookableBody prefab, Vector2 point)
+        {
+            var enemy = Instantiate(prefab, point, Quaternion.identity);
+            enemy.respawnOnDeath = false;
+            enemy.GetComponent<TangEnemyAI>().player = player;
+            enemies.Add(enemy);
+            foreach (var star in FindObjectsByType<Shuriken>(FindObjectsSortMode.None)) star.ConfigureEnemy(enemy.GetComponent<Collider2D>());
         }
 
         Vector2 ChooseSpawnPoint() => new Vector2(
