@@ -133,6 +133,7 @@ namespace FishingPrototype
             detectionRange = v.detectionRange; attackRange = v.attackRange;
             attackWindupTime = v.attackWindupTime; attackRecoveryTime = v.attackRecoveryTime;
             sprayDuration = Mathf.Max(0.01f, v.sprayDuration); gasRange = Mathf.Max(0.01f, v.gasRange);
+            if (v.extendedBalance) { separationDistance = v.separationDistance; separationSpeed = v.separationSpeed; }
             minKeepDistance = v.minKeepDistance; maxKeepDistance = v.maxKeepDistance; hitStunTime = v.hitStunTime;
         }
         public void Stun()
@@ -206,6 +207,15 @@ namespace FishingPrototype
             if (enemyType == EnemyType.Poison)
             {
                 spray = PoisonCloud.Spawn(poisonCloudPrefab, AttackOrigin);
+                if (body.statDefinition && body.statDefinition.Values.extendedBalance)
+                {
+                    var v = body.statDefinition.Values;
+                    spray.damagePerTick = v.damagePerTick;
+                    spray.damageTickInterval = v.damageTickInterval;
+                    spray.poisonDuration = v.poisonDuration;
+                    spray.moveSpeedReduction = v.moveSpeedReduction;
+                    spray.refreshDurationOnContact = v.refreshDurationOnContact;
+                }
                 spray.duration = sprayDuration; sprayDirection = aim;
                 spray.SetSprayShape(AttackOrigin, aim, gasRange);
                 state = ActionState.Spraying; until = Time.time + sprayDuration;

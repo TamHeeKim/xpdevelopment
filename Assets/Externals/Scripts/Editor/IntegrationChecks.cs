@@ -81,6 +81,7 @@ namespace FishingPrototype.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:CombatStatDefinition", new[] { CombatSheetConnection.assetFolder }))
             {
                 var asset = AssetDatabase.LoadAssetAtPath<CombatStatDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (!asset.Values.extendedBalance) continue;
                 (asset.IsEnemy ? enemies : players).Add(asset.Values);
             }
             string playerCsv = Csv(players, false);
@@ -116,13 +117,20 @@ namespace FishingPrototype.Editor
 
         private static string Csv(List<CombatStatValues> rows, bool enemy)
         {
-            var lines = new List<string> { enemy ? CombatSheetData.enemyHeader : CombatSheetData.playerHeader };
+            var columns = new List<System.Reflection.FieldInfo>();
+            foreach (var field in typeof(CombatStatValues).GetFields())
+                if ((field.FieldType == typeof(float) && field.Name != "hp" && field.Name != "attack" && field.Name != "defense" && field.Name != "moveSpeed")
+                    || field.Name == "refreshDurationOnContact" || field.Name == "shurikenSpawnEvery") columns.Add(field);
+            var lines = new List<string> { (enemy ? CombatSheetData.enemyHeader : CombatSheetData.playerHeader)
+                + "," + string.Join(",", columns.ConvertAll(f => f.Name)) };
             foreach (var row in rows)
             {
                 var cells = new List<string> { row.actorId };
                 if (enemy) cells.AddRange(new[] { row.chapter.ToString(CultureInfo.InvariantCulture), row.faction, row.sourceName });
                 foreach (float number in new[] { row.hp, row.attack, row.defense, row.moveSpeed })
                     cells.Add(number.ToString("R", CultureInfo.InvariantCulture));
+                foreach (var field in columns)
+                    cells.Add(Convert.ToString(field.GetValue(row), CultureInfo.InvariantCulture));
                 lines.Add(string.Join(",", cells.ConvertAll(cell => "\"" + (cell ?? "").Replace("\"", "\"\"") + "\"")));
             }
             return string.Join("\n", lines);

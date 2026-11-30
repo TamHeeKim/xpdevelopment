@@ -60,20 +60,18 @@ Unity Hub에서 이 폴더를 열고 `낚싯대 전투 > 전투 씬 열기`를 �
 
 중독 상태는 poison/normal입니다. 중독 피해는 일반 피격 무적·hitLock을 발생시키거나 영향을 받지 않습니다. 감속은 moveSpeed × (1 - moveSpeedReduction)이며 중첩하지 않습니다. refreshDurationOnContact가 false면 중독 중 재접촉해도 갱신하지 않습니다. 만료 후 계속 접촉하면 새 중독을 적용합니다. 프레임 지연 시 만료 전 틱을 합산합니다.
 
-### 데이터와 임시값
+### 밸런스 담당자 작업 방법
 
-플레이어 및 적의 CombatStatDefinition을 기존 시트 가져오기에서 갱신합니다. 새 열이 없는 기존 시트도 명시적인 임시 기본값으로 읽습니다. hp/attack/defense/moveSpeed 및 원래 값은 보존하며 방어력 피해 공식은 기획 미정이라 적용하지 않습니다. SO가 연결된 새 필드는 SO 값이 인스펙터 기본값보다 우선합니다.
+각 문서의 **밸런스 안내** 탭에서 항목 위치를 찾고, 데이터 탭의 연녹색 셀을 수정합니다. 헤더 셀 메모에 단위와 적용 시점이 있습니다. ID, 탭 이름, 헤더는 Unity 연결에 사용합니다.
 
-| 위치 | 추가 필드와 임시 기본값 |
+| 편집할 탭 | 바꿀 수 있는 값 |
 | --- | --- |
-| 플레이어 SO | minAttackRange 2, maxAttackRange 10, minAttackTime 0.35초, maxAttackTime 0.8초 |
-| 플레이어 SO | catchInputTimeout 2초, holdDistance 2.5, holdHeight 1, slamRange 4, throwAngle 60, throwRange 10 |
-| 플레이어 SO | jumpPower 10.5, invulnTime 0.5초, hitLock 0.15초 |
-| 적 SO | hitStunTime 0.18초, detectionRange 12, attackRange 4, attackWindupTime 0.6초, attackRecoveryTime 1.5초, sprayDuration 2초, gasRange 4, minKeepDistance 3, maxKeepDistance 5 |
-| 낚싯대 프리팹 | lineSpeed 24, pullSpeed 12, throwSpeed 12, throwArcHeight 0.7, throwRecoveryTime 0.2초, thrownSelfDamage 12, thrownHitDamage 11 |
-| 적 프리팹 | separationDistance 1.2, separationSpeed 1.5 |
-| 독가스 프리팹 | damagePerTick 4, damageTickInterval 0.5초, poisonDuration 4초, moveSpeedReduction 0.4, refreshDurationOnContact 켬 |
-| 수리검 프리팹 | attackDamage 20, flySpeed 10 |
+| [전투 시트](https://docs.google.com/spreadsheets/d/1TyjqkiLVNg_shUpMejZh3StgU6b0RJoVzFeIXk8NIrs/edit#gid=730611) · 플레이어 | 체력, 이동·점프·피격, 채찍 거리·시간, 포획·당기기, 내려찍기·투척, 적 출현과 부활 |
+| 적 | 종류별 체력·이동·경직·간격, 독가스병의 감지·공격 거리와 행동 시간 |
+| 수리검 · 독가스 | 수리검병의 유지 거리·예고·재사용, 투사체 속도·피해·반격·넉백, 중독 시간·감속률·틱 피해 |
+| [낚시 시트](https://docs.google.com/spreadsheets/d/1rO5iXG1XNS2CY8Js2cXDj8HNosyBWsU3dRWBumo3cZU/edit#gid=730612) · 물고기 · 미끼 | 어종별 확률·배율·내구도·효과, 입질·캐스팅·복귀, 낚시 중 이동과 시작 미끼·소모량 |
+
+Unity 편집 모드와 플레이 모드 모두 다운로드가 끝난 뒤 약 5초 간격으로 다시 조회합니다. 통신 지연과 Google 내보내기 갱신 시간은 별도입니다. 잘못된 값이나 네트워크 오류는 콘솔에서 확인하며, 마지막 정상 SO를 계속 사용합니다. 현재 체력은 최대 체력의 비율을 유지합니다. 공격 예고·분사·투사체·낚시 대기처럼 이미 시작한 행동은 다음 행동에서 새 시간을 사용합니다. 시작 미끼 수량은 새 인벤토리를 만들 때 반영됩니다. 배포 빌드는 빌드할 때 포함한 SO를 읽습니다.
 
 holdDistance/slamRange는 catchRange와 독립적입니다. catchHold, shurikenCounterRange, shurikenCounterMotionTime은 더 이상 사용하지 않습니다. 독가스·수리검·오브젝트의 별도 테이블 가져오기는 데이터 담당자가 기존 프리팹 필드와 연결할 수 있도록 유지했습니다. 원본 온라인 시트는 수정하지 않았습니다.
 
@@ -118,7 +116,7 @@ holdDistance/slamRange는 catchRange와 독립적입니다. catchHold, shurikenC
 
 Tab으로 가방을 열면 게임이 멈춥니다. 물고기 선택 후 장착 버튼을 누르거나 원하는 퀵슬롯을 클릭해 등록합니다. 빈칸을 선택하고 퀵슬롯을 클릭하면 등록이 해제됩니다. 1~5키로 장착하거나 해제합니다. 미끼는 가방 상단에서 클릭하거나 B로 순환합니다. 맵을 넘어갈 때 장착물, 가방, 미끼, 퀵슬롯을 이어갑니다.
 
-물고기 전투 수치·출현 확률과 기본 미끼 소모량은 노션의 ‘엑셀 시트’에 연결된 Google Sheets에서 편집합니다. Unity 에디터에서 플레이 중 약 5초 간격으로 자동 조회합니다. 변경된 값은 현재 가방·장착 물고기와 다음 추첨에 적용됩니다. 현재 내구도는 새 최대값까지만 유지하며 이미 시작한 낚시는 시작 시의 미끼 비용을 사용합니다. 가져오기 실패 시 마지막 정상값으로 계속 플레이합니다. 수동 갱신은 XP → 낚시 → 물고기·미끼 시트 가져오기에서 할 수 있습니다. 시트에 없는 입질·복귀 시간과 시작 미끼 수량은 `Assets/Externals/Resources/Data_FishingBalance.asset`에서 편집합니다. 지면에 `FishingZone`을 붙이면 낚시를 허용하며 트리거에 붙이면 특수 구역으로 사용합니다. `Prefab_Hud`가 참조하는 `FishingHud.uxml` 및 `FishingHud.uss`에서 HUD와 인벤토리를 편집합니다.
+물고기 전투 수치·출현 확률과 기본 미끼 소모량은 노션의 ‘엑셀 시트’에 연결된 Google Sheets에서 편집합니다. Unity 에디터에서 편집 중과 플레이 중에 자동 조회합니다. 변경된 값은 현재 가방·장착 물고기와 다음 추첨에 적용됩니다. 현재 내구도는 새 최대값까지만 유지하며 이미 시작한 낚시는 시작 시의 미끼 비용을 사용합니다. 가져오기 실패 시 마지막 정상값으로 계속 플레이합니다. 수동 갱신은 XP → 낚시 → 물고기·미끼 시트 가져오기에서 할 수 있습니다. 입질·복귀 시간과 시작 미끼 수량은 미끼 탭에서 편집합니다. 지면에 `FishingZone`을 붙이면 낚시를 허용하며 트리거에 붙이면 특수 구역으로 사용합니다. `Prefab_Hud`가 참조하는 `FishingHud.uxml` 및 `FishingHud.uss`에서 HUD와 인벤토리를 편집합니다.
 플레이어의 낚싯줄 시작점은 손에 든 FisherStick 모델의 자식 Point_RodTip에서 편집합니다. 줄은 모델 끝에서 찌의 고리까지 이어지며 이동과 장력에 따라 휘어집니다. 찌는 캐스팅할 때 포물선을 그리고 입질이 오면 아래로 잠깁니다.
 
 로컬 Unity 에디터 연동에는 MCP for Unity 10.3.0을 사용합니다. Codex 클라이언트 설정은 PC별로 적용하며, 이 프로젝트에서 검증한 연결 방식은 stdio입니다.

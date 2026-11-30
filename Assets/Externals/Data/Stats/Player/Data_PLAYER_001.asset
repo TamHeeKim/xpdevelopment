@@ -21,9 +21,6 @@ MonoBehaviour:
     moveSpeed: 10
     attackWidth: 1
     catchRange: 10
-    chapter: 0
-    faction: 
-    sourceName: 
     revisedCombat: 1
     minAttackRange: 2
     maxAttackRange: 10
@@ -35,9 +32,9 @@ MonoBehaviour:
     slamRange: 4
     throwAngle: 60
     throwRange: 10
-    jumpPower: 10.5
-    invulnTime: 0.5
-    hitLock: 0.15
+    jumpPower: 5
+    invulnTime: 0.7
+    hitLock: 0.25
     hitStunTime: 0.18
     detectionRange: 12
     attackRange: 4
@@ -47,3 +44,39 @@ MonoBehaviour:
     gasRange: 4
     minKeepDistance: 3
     maxKeepDistance: 5
+    extendedBalance: 1
+    refreshDurationOnContact: 1
+    lineSpeed: 24
+    throwSpeed: 12
+    slamDuration: 0.4
+    pullSpeed: 12
+    attackWindup: 0.1
+    throwRecoveryTime: 0.2
+    thrownSelfDamage: 12
+    thrownHitDamage: 11
+    throwArcHeight: 0.7
+    slamSelfMultiplier: 1.2
+    slamHitMultiplier: 1.1
+    maxLivingEnemies: 4
+    warningTime: 1.2
+    spawnInterval: 2
+    spawnAheadDistance: 14
+    minimumSpawnDistance: 3
+    cleanupBehindDistance: 20
+    separationDistance: 1.2
+    separationSpeed: 1.5
+    returnSpeedMultiplier: 2
+    returnDamageMultiplier: 1.5
+    attackDamage: 20
+    flySpeed: 10
+    damagePerTick: 3
+    damageTickInterval: 0.5
+    poisonDuration: 2
+    moveSpeedReduction: 0.4
+    reviveTime: 0.8
+    knockbackX: 3
+    knockbackY: 1
+    shurikenSpawnEvery: 2
+    chapter: 0
+    faction:
+    sourceName:

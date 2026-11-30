@@ -74,6 +74,13 @@ namespace FishingPrototype
         {
             foreach (var item in bag) item.UpdateData(values.fish.First(f => f.id == item.data.id));
             if (equipped != null) equipped.UpdateData(values.fish.First(f => f.id == equipped.data.id));
+            rules.fishingWaitTimeMin = values.fishingWaitTimeMin;
+            rules.fishingWaitTimeMax = values.fishingWaitTimeMax;
+            rules.biteInputTime = values.biteInputTime;
+            rules.fishingCastTime = values.fishingCastTime;
+            rules.fishingReturnTime = values.fishingReturnTime;
+            rules.fishingMoveSpeedMultiplier = values.fishingMoveSpeedMultiplier;
+            rules.fishingMoveRange = values.fishingMoveRange;
             rules.fish = values.fish;
             rules.baitConsumption = values.baitConsumption;
             if (selected < 0 || bait[selected] < rules.baitConsumption) SelectAvailable();

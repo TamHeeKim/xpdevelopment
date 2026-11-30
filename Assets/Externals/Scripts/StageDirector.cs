@@ -21,6 +21,7 @@ namespace FishingPrototype
         [Min(3f)] public float spawnAheadDistance = 14f;
         [Min(1f)] public float minimumSpawnDistance = 3f;
         [Min(5f)] public float cleanupBehindDistance = 20f;
+        int shurikenSpawnEvery = 2;
         public Vector2 warningOffset = new Vector2(0, -0.85f);
         public float heavySpawnOffset = 0.2f;
         public bool IsTransitioning { get; private set; }
@@ -49,7 +50,26 @@ namespace FishingPrototype
             var camera = Camera.main;
             if (camera && camera.TryGetComponent<SmoothCameraFollow>(out var follow))
                 camera.transform.position = new Vector3(player.transform.position.x + follow.offset.x, follow.offset.y, follow.offset.z);
+            if (player.statDefinition) player.statDefinition.Changed += ApplySpawnBalance;
+            ApplySpawnBalance();
             StartCoroutine(SpawnContinuously());
+        }
+
+        void ApplySpawnBalance()
+        {
+            if (!player.statDefinition || !player.statDefinition.Values.extendedBalance) return;
+            var v = player.statDefinition.Values;
+            shurikenSpawnEvery = v.shurikenSpawnEvery;
+            maxLivingEnemies = (int)v.maxLivingEnemies;
+            warningTime = v.warningTime;
+            spawnInterval = v.spawnInterval;
+            spawnAheadDistance = v.spawnAheadDistance;
+            minimumSpawnDistance = v.minimumSpawnDistance;
+            cleanupBehindDistance = v.cleanupBehindDistance;
+        }
+        void OnDestroy()
+        {
+            if (player && player.statDefinition) player.statDefinition.Changed -= ApplySpawnBalance;
         }
 
         void Update()
@@ -100,7 +120,8 @@ namespace FishingPrototype
                 spawnWarning = null;
                 // 예고 중 플레이어가 출현 지점을 지나거나 접근하면 새 위치에서 다시 예고한다.
                 if (!player.Body.simulated || !CanSpawnAt(point)) continue;
-                bool heavy = spawnedCount++ % 2 == 1;
+                spawnedCount++;
+                bool heavy = shurikenSpawnEvery > 0 && spawnedCount % shurikenSpawnEvery == 0;
                 var enemy = Instantiate(heavy ? shurikenEnemyPrefab : poisonEnemyPrefab,
                     point + Vector2.up * (heavy ? heavySpawnOffset : 0), Quaternion.identity);
                 enemy.respawnOnDeath = false;

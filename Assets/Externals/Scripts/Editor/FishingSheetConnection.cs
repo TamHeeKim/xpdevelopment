@@ -24,7 +24,7 @@ namespace FishingPrototype.Editor
 
         static void Poll()
         {
-            if (EditorApplication.isPlaying && !EditorApplication.isCompiling && !busy &&
+            if ((!Application.isBatchMode || EditorApplication.isPlaying) && EditorApplication.isPlayingOrWillChangePlaymode == EditorApplication.isPlaying && !EditorApplication.isCompiling && !busy &&
                 EditorApplication.timeSinceStartup >= nextRefresh) Refresh();
         }
         [MenuItem("XP/낚시/원본 시트 열기")]
@@ -55,7 +55,7 @@ namespace FishingPrototype.Editor
         }
         static int PositiveInt(string cell)
         {
-            int value = int.Parse(cell, CultureInfo.InvariantCulture);
+            int value = int.Parse(cell, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
             if (value < 1) throw new FormatException("양의 정수가 필요합니다.");
             return value;
         }
@@ -92,6 +92,17 @@ namespace FishingPrototype.Editor
             var values = JsonUtility.FromJson<FishingData>(JsonUtility.ToJson(asset.values));
             values.fish = fish;
             values.baitConsumption = cost;
+            float Rule(string key, float current) =>
+                bait.TryGetValue(key, out var cell) && !string.IsNullOrWhiteSpace(cell) ? Number(cell) : current;
+            values.fishingWaitTimeMin = Rule(nameof(values.fishingWaitTimeMin), values.fishingWaitTimeMin);
+            values.fishingWaitTimeMax = Rule(nameof(values.fishingWaitTimeMax), values.fishingWaitTimeMax);
+            values.biteInputTime = Rule(nameof(values.biteInputTime), values.biteInputTime);
+            values.fishingCastTime = Rule(nameof(values.fishingCastTime), values.fishingCastTime);
+            values.fishingReturnTime = Rule(nameof(values.fishingReturnTime), values.fishingReturnTime);
+            values.fishingMoveSpeedMultiplier = Rule(nameof(values.fishingMoveSpeedMultiplier), values.fishingMoveSpeedMultiplier);
+            values.fishingMoveRange = Rule(nameof(values.fishingMoveRange), values.fishingMoveRange);
+            if (bait.TryGetValue("startCount", out var startCount) && !string.IsNullOrWhiteSpace(startCount))
+                values.baits.Single(b => b.id == "B001").startCount = int.Parse(startCount, NumberStyles.Integer | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
             values.Validate();
             if (JsonUtility.ToJson(values) == JsonUtility.ToJson(asset.values)) return;
             asset.values = values;

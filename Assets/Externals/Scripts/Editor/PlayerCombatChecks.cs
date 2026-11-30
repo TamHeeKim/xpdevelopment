@@ -155,6 +155,12 @@ namespace FishingPrototype.Editor
         }
         private static void CheckSheetColumns()
         {
+            string header = CombatSheetData.enemyHeader;
+            string grouped = "독가스병,,,,,,,,\n" + header + ",gasRange\nG,1,당가,독가스,75,20,0,5,4\n\n수리검병,,,,,,,,\n"
+                + header + ",hitStunTime\nS,1,당가,수리검,80,30,0,5,0.2";
+            var sections = CombatSheetData.Parse(grouped, header);
+            Check(sections.Count == 2 && sections[0]["gasRange"] == "4" && sections[1]["hitStunTime"] == "0.2",
+                "제목과 서로 다른 열이 있는 두 적 표를 함께 가져와야 한다.");
             string csv=CombatSheetData.playerHeader+",minAttackRange,maxAttackRange,holdDistance,catchInputTimeout\nPLAYER,100,17,0,5,2,9,3,1.2";
             var value=CombatStatValues.Parse(CombatSheetData.Parse(csv,CombatSheetData.playerHeader)[0],false);
             Check(value.revisedCombat && value.holdDistance==3 && value.catchInputTimeout==1.2f,"개정 시트 필드를 가져와야 한다.");
