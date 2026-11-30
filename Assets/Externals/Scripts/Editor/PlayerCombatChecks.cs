@@ -112,8 +112,8 @@ namespace FishingPrototype.Editor
                     player.Body.linearVelocity = Vector2.right * speed;
                     Call(rod, "UpdateFacing");
                     float facing = speed > 0 ? 1f : -1f;
-                    var expected = player.Body.position + new Vector2(facing * rod.holdDistance, rod.holdHeight);
-                    Check(HoldPosition(rod) == expected && near.IsHooked, "방향 전환과 정지 시 포획 위치가 플레이어 전방에 있어야 한다.");
+                    var expected = player.Body.position + new Vector2(-facing * rod.holdDistance, rod.holdHeight);
+                    Check(HoldPosition(rod) == expected && near.IsHooked, "방향 전환과 정지 시 포획 위치가 플레이어 뒤쪽에 있어야 한다.");
                 }
                 player.Body.linearVelocity = Vector2.zero;
                 rod.OnPhysicalHit(); Check(near.IsHooked,"완료된 포획은 물리 피격으로 해제되지 않는다.");

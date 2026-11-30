@@ -126,7 +126,7 @@ namespace FishingPrototype
             else if (state == RodState.Throwing) { if (Time.time >= attackUntil) state = RodState.Idle; }
             else tipPosition = Vector2.Lerp(tipPosition, RestTip, 0.28f);
         }
-        private Vector2 HoldPosition => player.Body.position + new Vector2(rodFacing * HoldDistance, HoldHeight);
+        private Vector2 HoldPosition => player.Body.position + new Vector2(-rodFacing * HoldDistance, HoldHeight);
         private void MoveHeld(Vector2 position)
         {
             hooked.Body.linearVelocity = Vector2.zero;
