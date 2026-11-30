@@ -3,7 +3,7 @@
 - 작업 프로젝트는 D:/Dev/XPproject이며 원격은 TamHeeKim/xpdevelopment이다.
 - main은 릴리즈, develop은 통합, feature/기능명은 기능 개발에 사용한다.
 - 기능 브랜치명은 feature/player-movement 같은 소문자 kebab-case로 작성한다.
-- 기능은 develop 대상 PR로 제출한다. 브랜치 병합은 PR로만 수행하고 최소 1명의 리뷰 승인을 받는다.
+- 기능은 develop 대상 PR로 제출한다. 브랜치 병합은 PR로만 수행하며 리뷰 승인은 선택 사항이다.
 - main과 develop에 직접 푸시하지 않는다. 권한이 없으면 원격 보호 규칙을 설정했다고 주장하지 않는다.
 - 커밋 제목: [TEST], [MERGE], [BUILD], [INIT], [DOC], [REFAC], [FIX], [MOD], [ADD], [FEAT] 뒤 공백과 설명.
 - 커밋 헤더별 용도는 [Docs/CommitConvention.md](Docs/CommitConvention.md)를 따른다. 앞으로 작업 범위의 변경을 검증한 뒤 이 규칙으로 커밋 메시지를 작성하고 해당 기능 브랜치에 푸시한다.
