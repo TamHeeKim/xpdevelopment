@@ -148,7 +148,6 @@ namespace FishingPrototype.Editor
             Visual("Sprite_GroundEdge",new Vector2(17,-2f),new Vector2(78,0.08f),new Color(0.33f,0.78f,0.68f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=1;
             Point(level,"Point_MapEntry",-8,-1.15f);
             Point(level,"Point_MapExit",44,-1.15f);
-            for(int i=0;i<3;i++){var bottle=(GameObject)PrefabUtility.InstantiatePrefab(Prefab("Bottle"));bottle.name="Prop_PoisonBottle_"+i;bottle.transform.SetParent(level.transform,false);bottle.transform.localPosition=new Vector3(i*12,-1.5f,0);}
             var rock=(GameObject)PrefabUtility.InstantiatePrefab(Prefab("Rock"));rock.name="Prop_ThrowingRock";rock.transform.SetParent(level.transform,false);rock.transform.localPosition=new Vector3(-1,-1.55f,0);
             Save(level,"Level");
         }
@@ -236,6 +235,14 @@ namespace FishingPrototype.Editor
                 var prefab=Prefab(name);if(!prefab)throw new Exception("프리팹 누락: "+name);
                 foreach(var component in prefab.GetComponentsInChildren<MonoBehaviour>(true))if(!component||!MonoScript.FromMonoBehaviour(component))throw new Exception("스크립트 누락: "+name);
                 foreach(var renderer in prefab.GetComponentsInChildren<SpriteRenderer>(true))if(renderer.sprite&&!EditorUtility.IsPersistent(renderer.sprite))throw new Exception("임시 스프라이트: "+name);
+            }
+            if (Prefab("Level").GetComponentInChildren<PoisonBottle>(true))
+                throw new Exception("전투 맵에 호리병이 남아 있습니다.");
+            foreach (var name in new[] { "PoisonEnemy", "ShurikenEnemy" })
+            {
+                var ai = Prefab(name).GetComponent<TangEnemyAI>();
+                if (!ai.warningTip || !ai.warningTip.parent.GetComponent<MeshFilter>() || !ai.warningTip.IsChildOf(ai.model))
+                    throw new Exception(name + "의 수리검 끝에 공격 예고 지점을 연결하세요.");
             }
             var rod = Prefab("Player").GetComponentInChildren<FishingRodController>();
             var gas = Prefab("EnemyPoison").GetComponent<PoisonCloud>();

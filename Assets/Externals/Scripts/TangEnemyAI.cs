@@ -10,6 +10,7 @@ namespace FishingPrototype
         public PlayerController player;
         public Transform attackPoint;
         public Transform attackVisual;
+        public Transform warningTip;
         public ParticleSystem warningEffect;
         ParticleSystem activeWarning;
         bool warningShown;
@@ -52,9 +53,7 @@ namespace FishingPrototype
         Vector3 AttackVisualPosition => new Vector3(visualPosition.x * direction, visualPosition.y, visualPosition.z);
         Vector2 AttackOrigin => attackPoint ? body.Body.position + (Vector2)(attackPoint.position - transform.position) : body.Body.position + Vector2.right * direction;
 
-        Vector3 WarningPosition => enemyType == EnemyType.Shuriken && attackVisual
-            ? attackVisual.position + Vector3.back * .08f
-            : transform.position + new Vector3(.28f * direction, .7f, -.25f);
+        Vector3 WarningPosition => warningTip ? warningTip.position : (Vector3)AttackOrigin;
 
         void Start()
         {
@@ -162,8 +161,8 @@ namespace FishingPrototype
         }
         void LateUpdate()
         {
-            if (activeWarning) activeWarning.transform.position = WarningPosition;
             if (model) model.localPosition = modelHome + Vector3.right * (Time.time < rootedUntil ? Mathf.Sin(Time.time * 32) * .04f : 0);
+            if (activeWarning) activeWarning.transform.position = WarningPosition;
         }
         void MoveWithSeparation(float speed)
         {
