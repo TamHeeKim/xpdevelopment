@@ -52,6 +52,10 @@ namespace FishingPrototype
         Vector3 AttackVisualPosition => new Vector3(visualPosition.x * direction, visualPosition.y, visualPosition.z);
         Vector2 AttackOrigin => attackPoint ? body.Body.position + (Vector2)(attackPoint.position - transform.position) : body.Body.position + Vector2.right * direction;
 
+        Vector3 WarningPosition => enemyType == EnemyType.Shuriken && attackVisual
+            ? attackVisual.position + Vector3.back * .08f
+            : transform.position + new Vector3(.28f * direction, .7f, -.25f);
+
         void Start()
         {
             body = GetComponent<HookableBody>(); visual = GetComponent<SpriteRenderer>();
@@ -98,7 +102,7 @@ namespace FishingPrototype
                 if (!warningShown && until - Time.time <= .22f && warningEffect && Application.isPlaying)
                 {
                     warningShown = true;
-                    activeWarning = Instantiate(warningEffect, transform.position + new Vector3(.28f * direction, .7f, -.25f),
+                    activeWarning = Instantiate(warningEffect, WarningPosition,
                         Quaternion.identity, transform);
                 }
                 if (Time.time >= until) Fire();
@@ -158,6 +162,7 @@ namespace FishingPrototype
         }
         void LateUpdate()
         {
+            if (activeWarning) activeWarning.transform.position = WarningPosition;
             if (model) model.localPosition = modelHome + Vector3.right * (Time.time < rootedUntil ? Mathf.Sin(Time.time * 32) * .04f : 0);
         }
         void MoveWithSeparation(float speed)
