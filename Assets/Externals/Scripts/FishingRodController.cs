@@ -288,12 +288,12 @@ namespace FishingPrototype
             savedBodyType = body.Body.bodyType; savedGravity = body.Body.gravityScale; bodyClaimed = true;
             body.SetHooked(true); body.Body.bodyType = RigidbodyType2D.Kinematic;
             body.Body.linearVelocity = Vector2.zero; body.Body.angularVelocity = 0;
+            if (Application.isPlaying && captureEffect)
+                Instantiate(captureEffect, (Vector3)body.Body.position + Vector3.back * .2f, Quaternion.identity);
         }
         private void CompleteCapture()
         {
             hooked = target; state = RodState.Held; heldSince = Time.fixedTime;
-            if (Application.isPlaying && captureEffect)
-                Instantiate(captureEffect, (Vector3)hooked.Body.position + Vector3.back * .2f, Quaternion.identity);
             if (captureAudio) captureAudio.Play();
         }
         private void CancelCapture()
