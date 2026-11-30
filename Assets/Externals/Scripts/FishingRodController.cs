@@ -57,7 +57,7 @@ namespace FishingPrototype
         private bool attackApplied;
         private Vector2 tipPosition;
         private float heldSince;
-        private Vector2 aim = Vector2.right, attackStart, attackEnd, slamStart, slamEnd;
+        private Vector2 aim = Vector2.right, attackStart, attackEnd, slamStart, slamEnd, slamLift, slamDrop;
         private float castStarted = float.NegativeInfinity, castSide = 1f;
         private RigidbodyType2D savedBodyType;
         private float savedGravity;
@@ -327,6 +327,10 @@ namespace FishingPrototype
                     slamEnd = hit.point + Vector2.up * hooked.GetComponent<Collider2D>().bounds.extents.y; break;
                 }
             }
+            float side = slamEnd.x >= slamStart.x ? 1f : -1f;
+            float arcHeight = Mathf.Max(slamStart.y, slamEnd.y, player.Body.position.y) + range * 0.85f;
+            slamLift = new Vector2(slamStart.x - side * range * 0.2f, arcHeight);
+            slamDrop = new Vector2(slamEnd.x, arcHeight);
             slamStarted = Time.time; slamAttack = Attack; state = RodState.Slamming;
         }
         private void TickSlam()
@@ -334,18 +338,10 @@ namespace FishingPrototype
             if (!Alive(hooked)) { CancelCapture(); return; }
             float elapsed = Time.time - slamStarted;
             float t = Mathf.Clamp01(elapsed / Mathf.Max(0.05f, slamDuration));
-            Vector2 origin = player.transform.position;
-            Vector2 destination = slamEnd - origin;
-            float radius = SlamRange;
-            Vector2 desired;
-            if (t < 0.25f) desired = Vector2.Lerp(slamStart, origin + Vector2.up * radius, t * 4f);
-            else
-            {
-                float progress = (t - 0.25f) / 0.75f;
-                float angle = Mathf.Lerp(90f, Mathf.Atan2(destination.y, destination.x) * Mathf.Rad2Deg, progress) * Mathf.Deg2Rad;
-                float length = Mathf.Lerp(radius, destination.magnitude, progress);
-                desired = origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * length;
-            }
+            // 시작은 천천히 들어 올리고 착지 때에는 아래를 향하는 곡선을 따른다.
+            float u = t * t * (2f - t);
+            float v = 1f - u;
+            Vector2 desired = v * v * v * slamStart + 3f * v * u * (v * slamLift + u * slamDrop) + u * u * u * slamEnd;
             MoveHeld(desired);
             if (t < 0.5f) return;
             var shape = hooked.GetComponent<Collider2D>();
@@ -373,7 +369,7 @@ namespace FishingPrototype
             if (held.kind == HookableBody.BodyKind.Enemy) held.ReceiveDamage(slamAttack * 1.2f);
             if (!Alive(held)) { CancelCapture(); return; }
             if (held.kind == HookableBody.BodyKind.Prop && held.breakOnSlam) { CancelCapture(); Destroy(held.gameObject); return; }
-            hooked.Body.position = HoldPosition; slamTarget = null;
+            heldSince = Time.fixedTime; slamTarget = null;
         }
         private HookableBody SelectThrowTarget(Vector2 direction)
         {
