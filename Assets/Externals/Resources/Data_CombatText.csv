@@ -11,36 +11,36 @@ equipment.bobber,기본 낚시찌,
 hud.tip,한 번의 포획으로 전세를 뒤집으세요,
 hud.objective,현재 목표,
 hud.ready,전투 준비,
-hud.hooked_suffix, · 포획,
+hud.hooked_suffix, / 포획,
 hud.held_controls,좌클릭: 내려찍기 (지상)  /  우클릭: 던지기  /  수리검: 둘 다 던지기,
-hud.attack_controls,좌클릭: 채찍  /  우클릭: 연결 → 다시 우클릭: 당기기,
+hud.attack_controls,좌클릭: 채찍  /  우클릭: 연결 -> 다시 우클릭: 당기기,
 ui.close,닫기,
 ui.open,열기,
-hud.help_title,낚싯대 전투 · 조작 안내,
+hud.help_title,낚싯대 전투 / 조작 안내,
 hud.help_body,"A / D   이동       W   점프
 좌클릭   기본 채찍
-우클릭   대상 연결 → 다시 우클릭   당기기
+우클릭   대상 연결 -> 다시 우클릭   당기기
 연결 중 좌클릭   포획 취소
 포획 후 좌클릭   지상 내려찍기 / 우클릭   던지기
-수리검   우클릭 즉시 포획 → 좌클릭·우클릭 투척
-Space   낚시·입질 / Esc   취소 / B   미끼 변경
-Tab   인벤토리 / 1~5   퀵슬롯 장착·해제
+수리검   우클릭 즉시 포획 -> 좌클릭/우클릭 투척
+Space   낚시/입질 / Esc   취소 / B   미끼 변경
+Tab   인벤토리 / 1~5   퀵슬롯 장착/해제
 가방에서 아이템 선택 후 퀵슬롯 클릭으로 등록
 빈칸 선택 후 퀵슬롯 클릭으로 등록 해제
 오른쪽 끝   다음 맵 / R   현재 맵 재시작",
 status.hooked_suffix,  [포획 중],
-hud.poison,중독 · 이동속도 감소   {0:0.0}초,
-hud.held,포획 중  ·  {0},
-hud.equipped,장착  ·  {0},
+hud.poison,중독 / 이동속도 감소   {0:0.0}초,
+hud.held,포획 중  /  {0},
+hud.equipped,장착  /  {0},
 hud.help_toggle,H  조작 안내 {0},
 health.value,체력  {0} / {1},
 hud.health_value,{0} / {1},{0} / {1}
 enemy.poison,독가스병,
 enemy.shuriken,수리검병,
 hud.capture_controls,좌클릭: 포획 취소  /  다시 우클릭: 당기기,
-road.progress,맵 {0} · 오른쪽으로 계속 이동  |  주변 적 {1}명,
-road.transition,다음 맵으로 이동 중…,
-road.next,다음 맵 →,
+road.progress,맵 {0} / 오른쪽으로 계속 이동  |  주변 적 {1}명,
+road.transition,다음 맵으로 이동 중...,
+road.next,다음 맵 ->,
 F001,잉어,
 F002,당가복,
 F003,메기,
@@ -55,29 +55,29 @@ fishing.bag,인벤토리,
 fishing.equipped,장착 물고기,
 fishing.bait,사용 미끼,
 fishing.items,보유 아이템,
-fishing.mouse_hint,드래그로 이동 · 물고기 우클릭으로 장착/해제,
+fishing.mouse_hint,드래그로 이동 / 물고기 우클릭으로 장착/해제,
 fishing.sort,자동 정렬,
 fishing.equip,장착 / 해제,
 fishing.keep,기존 아이템 유지,
 fishing.discard,기존 아이템 삭제 후 낚시,
 fishing.full,인벤토리 공간이 부족합니다.,
-fishing.start,Space  낚시   ·   Tab  인벤토리,
-fishing.wait,낚시 중   ·   Esc  취소,
+fishing.start,Space  낚시   /   Tab  인벤토리,
+fishing.wait,낚시 중   /   Esc  취소,
 fishing.bite,입질!   Space  낚기,
-fishing.caught,{0} 획득 · 장착,
+fishing.caught,{0} 획득 / 장착,
 fishing.miss,물고기를 놓쳤습니다.,
 fishing.empty,미끼가 없습니다.,
 fishing.zone,여기서는 낚시할 수 없습니다.,
-fishing.details,"{0}  ·  {1}
+fishing.details,"{0}  /  {1}
 
-공격력  ×{2}
+공격력  x{2}
 내구도  {3}/{4}
 
 {5}",
 F001.description,가장 흔히 낚이는 물고기. 단단한 몸으로 채찍에 힘을 더한다.,
 F002.description,몸속에 독을 품고 있는 당가의 복어. 위협을 느끼면 몸을 부풀리며 축적한 독을 폭발시킨다.,
 F003.description,사천의 진흙 바닥에서 서식하는 물고기. 질긴 몸으로 적의 발을 묶는다.,
-fishing.grade,{0} · 물고기,
+fishing.grade,{0} / 물고기,
 fishing.power,공격력,
 fishing.durability,내구도,
 fishing.effect,특수 효과,

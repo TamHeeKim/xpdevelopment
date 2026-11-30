@@ -4,7 +4,7 @@ namespace FishingPrototype.Editor
 {
     public static class CombatAuthoring
     {
-        public static Font KoreanFont => Resources.Load<Font>("KoreanUI");
+        public static Font KoreanFont => Resources.Load<Font>("DOSGothic");
         private static Sprite whiteSprite;
         public static GameObject CreateHookable(string name, Vector2 position, Vector2 scale, Color color,
             HookableBody.BodyKind kind, float mass, float maxHealth, bool respawn, string displayNameKey = "object.unknown")

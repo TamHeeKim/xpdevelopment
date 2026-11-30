@@ -15,3 +15,5 @@
 - 사용자 표시 텍스트는 Assets/Externals/Resources/Data_CombatText.csv에서 불러온다. 개발자용 예외·로그·인스펙터 설명은 번역 대상이 아니다.
 - 변경 전 호출부와 메서드 역할을 확인하고, 사용법은 README.md에 작업·검증 결과는 Docs/Sprint-01.md에 기록한다.
 - git config core.hooksPath .githooks로 로컬 훅을 활성화한다. 훅은 원격 보호 규칙을 대체하지 않는다.
+
+- 게임 UI 본문과 조작 버튼, 월드 이름표는 DOSGothic을 사용한다. 제목은 DOSMyungjo를 사용하고 FishingHud의 UI Toolkit 제목에는 heading 클래스를 지정한다.

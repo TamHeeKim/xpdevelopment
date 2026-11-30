@@ -1,3 +1,5 @@
+#screen, #screen Label, #screen Button { -unity-font-definition: url("DOSGothic.ttf"); }
+#screen .heading { -unity-font-definition: url("DOSMyungjo.ttf"); }
 #screen { flex-grow: 1; color: rgb(245,246,248); font-size: 16px; }
 .panel, #hp, .slot { border-radius: 7px; background-color: rgb(64,71,84); }
 .panel { position: absolute; padding: 14px; border-width: 1px; border-color: rgb(140,151,162); }
