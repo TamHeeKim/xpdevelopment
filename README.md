@@ -140,3 +140,5 @@ WF 전투 이펙트는 우클릭으로 찌가 대상에 걸리는 위치, 내려
 캐릭터 애니메이션 원본은 Assets/Externals/Models/WF/Animation 아래 FisherMan과 TangDisciple 폴더에서 확인할 수 있습니다.
 
 플레이어 모델은 이동 속도와 접지 상태에 따라 대기·달리기·점프·낙하·착지를 재생합니다. 독가스병과 수리검병은 당가 제자 대기 동작을 공유합니다.
+
+WuxiaFishing 패키지의 아트 샘플 씬은 Assets/Externals/Models/WF/WF.unity이며, 같은 폴더의 Prefab에서 이펙트 4종을, Texture/HUD.png에서 HUD 원화를 확인할 수 있습니다.
