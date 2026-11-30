@@ -124,6 +124,12 @@ namespace FishingPrototype.Editor
             if (bag.Store() || bag.equipped == null || bag.bag.Count != 11) throw new Exception("가득 찬 가방에서 장착 보호");
             bag.equipped = new CaughtFish(bag.bag[0].data) { durability = bag.bag[0].durability };
             if (!bag.Store() || bag.Stacks.Count() != 11) throw new Exception("빈칸 없이 같은 내구도 중첩");
+            bag.SyncSlots();
+            var stack = bag.slots[0];
+            bag.SwapSlots(0, 11);
+            bag.SyncSlots();
+            if (bag.slots[11] != stack || bag.Stacks.Count() != 11)
+                throw new Exception("가방 칸을 바꾼 뒤에도 위치와 중첩을 유지해야 한다.");
             var updated = JsonUtility.FromJson<FishingData>(JsonUtility.ToJson(rules));
             var owned = new CaughtFish(rules.fish[0]) { durability = 2 };
             bag.bag.Clear(); bag.equipped = owned; bag.quick[0] = owned;

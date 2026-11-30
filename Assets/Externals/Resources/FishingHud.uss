@@ -38,3 +38,6 @@ Label { color: rgb(245,246,248); }
 
 #loadout { justify-content: space-around; }
 #loadout > VisualElement { align-items: center; }
+
+#dragIcon { position: absolute; width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; opacity: 0.85; }
+#mouseHint { font-size: 13px; color: rgb(212,217,225); }

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -27,7 +28,7 @@ namespace FishingPrototype
             playerHealth = player.GetComponent<PlayerHealth>();
             poisonStatus = player.GetComponent<PoisonStatus>();
             poisonLabel = screen.Q<Label>("poison");
-            foreach (var pair in new[] { ("bagTitle","bag"), ("equippedTitle","equipped"), ("baitTitle","bait"), ("itemsTitle","items"),
+            foreach (var pair in new[] { ("bagTitle","bag"), ("mouseHint","mouse_hint"), ("equippedTitle","equipped"), ("baitTitle","bait"), ("itemsTitle","items"),
                 ("warning","full"), ("bagWarning","full"), ("powerTitle","power"), ("durabilityTitle","durability"), ("effectTitle","effect"), ("sort","sort"), ("equip","equip"), ("keep","keep"), ("discard","discard") })
                 screen.Q<TextElement>(pair.Item1).text = CombatText.Get("fishing." + pair.Item2);
             Button Click(string name, System.Action action)
@@ -49,7 +50,11 @@ namespace FishingPrototype
                 inventory.Discard();
                 Cast();
             });
-            Click("sort", () => inventory.bag.Sort((a,b) => a.data.id == b.data.id ? a.durability.CompareTo(b.durability) : string.CompareOrdinal(a.data.id,b.data.id)));
+            Click("sort", () =>
+            {
+                inventory.bag.Sort((a,b) => a.data.id == b.data.id ? a.durability.CompareTo(b.durability) : string.CompareOrdinal(a.data.id,b.data.id));
+                Array.Clear(inventory.slots, 0, inventory.slots.Length);
+            });
             Click("equip", () => { if (selection != null) Equip(selection); });
             equippedButton = Click("equipped0", () => selection = inventory.equipped);
             baitButton = Click("bait0", () => { if (!Fishing) baitMenu = !baitMenu; });
@@ -72,12 +77,129 @@ namespace FishingPrototype
                 button.RegisterCallback<PointerEnterEvent>(_ => hoveredSlot = button);
                 button.RegisterCallback<PointerLeaveEvent>(_ => { if (hoveredSlot == button) hoveredSlot = null; });
             }
+            BindInventoryMouse();
             foreach (var panel in new[] {"hotbar","bag","detail","choice"})
             {
                 var box = screen.Q(panel);
                 box.RegisterCallback<PointerEnterEvent>(_ => uiPointer = true);
                 box.RegisterCallback<PointerLeaveEvent>(_ => uiPointer = false);
             }
+        }
+        Button dragSource;
+        Vector2 pointerStart;
+        VisualElement dragIcon;
+        int dragPointer = -1;
+        bool dragging;
+
+        Button SlotAt(Vector2 position)
+        {
+            var element = screen.panel.Pick(position);
+            var button = element as Button ?? element?.GetFirstAncestorOfType<Button>();
+            return button != null && button.ClassListContains("slot") ? button : null;
+        }
+
+        void BindInventoryMouse()
+        {
+            dragIcon = new VisualElement { name = "dragIcon", pickingMode = PickingMode.Ignore };
+            screen.Add(dragIcon);
+            Visible(dragIcon, false);
+            screen.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (!bagOpen || storageChoice || dragPointer >= 0) return;
+                var slot = SlotAt(e.position);
+                if (slot == null) return;
+                var fish = slot.userData as CaughtFish;
+                int cell = Array.IndexOf(cells, slot);
+                if (e.button == 1)
+                {
+                    if (fish != null) { selection = fish; Equip(fish); }
+                    else if (cell >= 0) SelectBagBait(cell);
+                    e.StopPropagation();
+                    return;
+                }
+                if (e.button != 0 || (fish == null && (cell < 0 || !inventory.slots[cell].HasValue))) return;
+                dragSource = slot;
+                pointerStart = e.position;
+                dragPointer = e.pointerId;
+                screen.CapturePointer(dragPointer);
+                e.StopPropagation();
+            }, TrickleDown.TrickleDown);
+            screen.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (e.pointerId != dragPointer || dragSource == null) return;
+                if (!dragging)
+                {
+                    if (((Vector2)e.position - pointerStart).sqrMagnitude < 25f) return;
+                    dragging = true;
+                    dragIcon.style.backgroundImage = dragSource.Q("icon").style.backgroundImage;
+                    Visible(dragIcon, true);
+                }
+                Vector2 point = screen.WorldToLocal(e.position);
+                dragIcon.style.left = point.x + 8;
+                dragIcon.style.top = point.y + 8;
+            }, TrickleDown.TrickleDown);
+            screen.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (e.pointerId != dragPointer || e.button != 0) return;
+                var destination = SlotAt(e.position);
+                if (dragging || ((Vector2)e.position - pointerStart).sqrMagnitude >= 25f)
+                    DropSlot(dragSource, destination);
+                else if (destination == dragSource)
+                {
+                    int quick = Array.IndexOf(quickButtons, dragSource);
+                    if (quick >= 0) inventory.quick[quick] = selection;
+                    else selection = dragSource.userData as CaughtFish;
+                }
+                e.StopPropagation();
+                EndInventoryDrag();
+            }, TrickleDown.TrickleDown);
+            screen.RegisterCallback<PointerCancelEvent>(e => { if (e.pointerId == dragPointer) EndInventoryDrag(); });
+            screen.RegisterCallback<PointerCaptureOutEvent>(e =>
+            {
+                if (e.target == screen && e.pointerId == dragPointer) EndInventoryDrag();
+            });
+        }
+
+        void EndInventoryDrag()
+        {
+            int pointer = dragPointer;
+            dragPointer = -1;
+            dragSource = null;
+            dragging = false;
+            if (screen != null && pointer >= 0 && screen.HasPointerCapture(pointer)) screen.ReleasePointer(pointer);
+            if (dragIcon != null) Visible(dragIcon, false);
+        }
+
+        void SelectBagBait(int cell)
+        {
+            var key = inventory.slots[cell];
+            if (Fishing || !key.HasValue || key.Value.durability >= 0) return;
+            int index = Array.FindIndex(Rules.baits, bait => bait.id == key.Value.id);
+            if (index >= 0 && inventory.bait[index] >= Rules.baitConsumption) inventory.selected = index;
+        }
+
+        void DropSlot(Button source, Button destination)
+        {
+            if (destination == null || source == destination) return;
+            int from = Array.IndexOf(cells, source), to = Array.IndexOf(cells, destination);
+            int fromQuick = Array.IndexOf(quickButtons, source), toQuick = Array.IndexOf(quickButtons, destination);
+            var fish = source.userData as CaughtFish;
+            if (from >= 0 && to >= 0) inventory.SwapSlots(from, to);
+            else if (from >= 0 && destination == baitButton) SelectBagBait(from);
+            else if (fish == null) return;
+            else if (destination == equippedButton && fish != inventory.equipped) Equip(fish);
+            else if (source == equippedButton && to >= 0)
+            {
+                Equip(fish);
+                if (inventory.equipped == fish) return;
+                inventory.SyncSlots();
+                int stored = Array.IndexOf(inventory.slots, (fish.data.id, fish.durability));
+                inventory.SwapSlots(stored, to);
+            }
+            else if (fromQuick >= 0 && toQuick >= 0)
+                (inventory.quick[fromQuick], inventory.quick[toQuick]) = (inventory.quick[toQuick], inventory.quick[fromQuick]);
+            else if (toQuick >= 0) inventory.quick[toQuick] = fish;
+            else if (fromQuick >= 0 && to >= 0) inventory.quick[fromQuick] = null;
         }
         bool PointerOverFishingHud() => uiPointer || Time.frameCount == ignoreMouseFrame;
         static void Visible(VisualElement element, bool value) =>
@@ -132,11 +254,23 @@ namespace FishingPrototype
                     }
                 }
                 if (!baitMenu && list.childCount > 0) list.Clear();
-                int pos = 0;
-                foreach (var group in inventory.Stacks)
-                    Slot(cells[pos++], group.First(), group.Count().ToString(), selection != null && group.Contains(selection));
-                foreach (int n in inventory.bait) if (n > 0) Slot(cells[pos++], null, n.ToString(), false, true);
-                while (pos < cells.Length) Slot(cells[pos++], null, "");
+                inventory.SyncSlots();
+                var stacks = inventory.Stacks.ToDictionary(group => group.Key);
+                for (int i = 0; i < cells.Length; i++)
+                {
+                    var key = inventory.slots[i];
+                    if (!key.HasValue) Slot(cells[i], null, "");
+                    else if (key.Value.durability < 0)
+                    {
+                        int index = Array.FindIndex(Rules.baits, bait => bait.id == key.Value.id);
+                        Slot(cells[i], null, inventory.bait[index].ToString(), false, true);
+                    }
+                    else
+                    {
+                        var group = stacks[key.Value];
+                        Slot(cells[i], group.First(), group.Count().ToString(), selection != null && group.Contains(selection));
+                    }
+                }
             }
             hoveredFish = hoveredSlot?.userData as CaughtFish;
             var detail = hoveredFish ?? (bagOpen ? selection : null);

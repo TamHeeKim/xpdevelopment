@@ -86,6 +86,18 @@ namespace FishingPrototype
         }
         public IEnumerable<IGrouping<(string, int), CaughtFish>> Stacks =>
             bag.GroupBy(f => (f.data.id, f.durability));
+        public readonly (string id, int durability)?[] slots = new (string, int)?[12];
+        public void SyncSlots()
+        {
+            var keys = Stacks.Select(group => group.Key)
+                .Concat(rules.baits.Where((_, i) => bait[i] > 0).Select(b => (b.id, -1))).ToList();
+            for (int i = 0; i < slots.Length; i++)
+                if (slots[i].HasValue && !keys.Contains(slots[i].Value)) slots[i] = null;
+            foreach (var key in keys)
+                if (Array.IndexOf(slots, key) < 0) slots[Array.IndexOf(slots, null)] = key;
+        }
+        public void SwapSlots(int from, int to) => (slots[from], slots[to]) = (slots[to], slots[from]);
+
         public bool Store(CaughtFish replacement = null)
         {
             if (replacement != null && !bag.Contains(replacement)) return false;

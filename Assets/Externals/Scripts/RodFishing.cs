@@ -231,7 +231,7 @@ namespace FishingPrototype
             previousScale = Time.timeScale;
             storageChoice = choice; bagOpen = !choice; Time.timeScale = 0;
         }
-        void CloseMenu() { bagWarningUntil = 0; if (MenuOpen) Time.timeScale = previousScale; bagOpen = storageChoice = baitMenu = false; uiPointer = false; hoveredSlot = null; }
+        void CloseMenu() { EndInventoryDrag(); bagWarningUntil = 0; if (MenuOpen) Time.timeScale = previousScale; bagOpen = storageChoice = baitMenu = false; uiPointer = false; hoveredSlot = null; }
         void ReleaseFishIcons() { foreach (var sprite in icons.Values) if (sprite) { if (Application.isPlaying) Destroy(sprite); else DestroyImmediate(sprite); } }
     }
 }
