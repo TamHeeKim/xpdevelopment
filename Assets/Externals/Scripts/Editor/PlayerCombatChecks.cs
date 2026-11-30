@@ -36,6 +36,8 @@ namespace FishingPrototype.Editor
         private static void CheckPropPassThrough()
         {
             int enemyMask = LayerMask.GetMask("EnemyBody");
+            int enemyLayer = LayerMask.NameToLayer("EnemyBody");
+            Check(Physics2D.GetIgnoreLayerCollision(enemyLayer, enemyLayer), "일반 적끼리는 몸 충돌을 무시해야 한다.");
             foreach (var name in new[] { "PoisonEnemy", "ShurikenEnemy" })
                 Check((enemyMask & (1 << CombatSceneBuilder.Prefab(name).layer)) != 0, "적 본체 레이어");
             foreach (var name in new[] { "Rock", "Bottle" })

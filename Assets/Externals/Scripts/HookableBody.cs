@@ -48,12 +48,15 @@ namespace FishingPrototype
         private bool playerCollisionWasIgnored;
         private Collider2D solidCollider;
         private int idleEnemyExclusion;
+        private int thrownEnemyInclusion;
 
 
         private void Awake()
         {
             Body = GetComponent<Rigidbody2D>();
             solidCollider = GetComponent<Collider2D>();
+            if (solidCollider && kind == BodyKind.Enemy)
+                thrownEnemyInclusion = LayerMask.GetMask("EnemyBody") & ~solidCollider.includeLayers.value;
             if (solidCollider && kind == BodyKind.Prop)
                 idleEnemyExclusion = solidCollider.excludeLayers.value & LayerMask.GetMask("EnemyBody");
             visual = GetComponent<SpriteRenderer>();
@@ -119,6 +122,7 @@ namespace FishingPrototype
 
         public void BeginThrow(float selfDamage, float victimDamage)
         {
+            if (thrownEnemyInclusion != 0) solidCollider.includeLayers |= thrownEnemyInclusion;
             if (idleEnemyExclusion != 0) solidCollider.excludeLayers &= ~idleEnemyExclusion;
             if (!thrown) savedDamping = Body.linearDamping;
             Body.linearDamping = 0;
@@ -128,8 +132,13 @@ namespace FishingPrototype
         public void ClearThrow()
         {
             if (thrown && Body) Body.linearDamping = savedDamping;
-            if (idleEnemyExclusion != 0) solidCollider.excludeLayers |= idleEnemyExclusion;
+            RestoreBodyContacts();
             thrown = impactPending = false;
+        }
+        private void RestoreBodyContacts()
+        {
+            if (thrownEnemyInclusion != 0) solidCollider.includeLayers &= ~thrownEnemyInclusion;
+            if (idleEnemyExclusion != 0) solidCollider.excludeLayers |= idleEnemyExclusion;
         }
         public void ResolveThrowImpact(Collider2D collider)
         {
@@ -137,7 +146,7 @@ namespace FishingPrototype
             var partner = collider.GetComponentInParent<HookableBody>();
             if (partner && (partner == this || partner.kind != BodyKind.Enemy)) return;
             impactPending = false;
-            if (idleEnemyExclusion != 0) solidCollider.excludeLayers |= idleEnemyExclusion;
+            RestoreBodyContacts();
             // 충돌 콜백 순서와 관계없이 병 효과는 투척이 끝나기 전에 한 번만 발동합니다.
             GetComponent<PoisonBottle>()?.Burst();
             ReceiveDamage(selfImpactDamage);

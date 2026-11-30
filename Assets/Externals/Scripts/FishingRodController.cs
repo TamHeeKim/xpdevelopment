@@ -54,6 +54,7 @@ namespace FishingPrototype
         private float connectedAt, attackUntil = float.NegativeInfinity, attackStarted, attackTotal, hitAt, slamStarted, slamAttack;
         private bool attackApplied;
         private Vector2 tipPosition;
+        private float heldSince;
         private Vector2 aim = Vector2.right, attackStart, attackEnd, slamStart, slamEnd, holdOffset;
         private float castStarted = float.NegativeInfinity, castSide = 1f;
         private RigidbodyType2D savedBodyType;
@@ -116,7 +117,10 @@ namespace FishingPrototype
             else if (state == RodState.Held)
             {
                 if (!Alive(hooked)) { CancelCapture(); return; }
-                MoveHeld(HoldPosition);
+                float elapsed = Time.fixedTime - heldSince;
+                Vector2 sway = new Vector2(Mathf.Sin(elapsed * 2.7f) * .08f, Mathf.Sin(elapsed * 3.6f) * .16f);
+                float follow = 1f - Mathf.Exp(-10f * Time.fixedDeltaTime);
+                MoveHeld(Vector2.Lerp(hooked.Body.position, HoldPosition + sway, follow));
             }
             else if (state == RodState.Slamming) TickSlam();
             else if (state == RodState.Throwing) { if (Time.time >= attackUntil) state = RodState.Idle; }
@@ -286,7 +290,7 @@ namespace FishingPrototype
         }
         private void CompleteCapture()
         {
-            hooked = target; state = RodState.Held;
+            hooked = target; state = RodState.Held; heldSince = Time.fixedTime;
             if (captureAudio) captureAudio.Play();
         }
         private void CancelCapture()
