@@ -23,13 +23,15 @@ namespace FishingPrototype.Editor
         }
         private static void Position(HookableBody body, Vector2 position)
         { body.transform.position = position; body.Body.position = position; Physics2D.SyncTransforms(); }
+        private static Vector2 HoldPosition(FishingRodController rod) =>
+            (Vector2)typeof(FishingRodController).GetProperty("HoldPosition", flags).GetValue(rod);
         private static void Capture(FishingRodController rod, HookableBody body)
         {
             rod.BeginCapture(body.Body.position);
             Set(rod, "castStarted", Time.time - 10); Call(rod, "TickCapture");
             Check(body.IsHooked && rod.HeldName == "", "첫 입력은 연결만 해야 한다.");
             rod.BeginCapture(Vector2.zero);
-            Position(body, rod.player.Body.position + Get<Vector2>(rod, "holdOffset"));
+            Position(body, HoldPosition(rod));
             Call(rod, "TickCapture");
             Check(rod.HeldName != "", "두 번째 입력 후 기본 위치에 도달하면 포획해야 한다.");
         }
@@ -105,8 +107,15 @@ namespace FishingPrototype.Editor
                 rod.BeginPress(near.Body.position);
                 Check(!near.IsHooked && Get<object>(rod,"state").ToString()=="Idle", "취소 클릭은 동시에 공격하면 안 된다.");
                 Capture(rod, near);
-                Vector2 offset = Get<Vector2>(rod,"holdOffset"); Set(rod,"rodFacing",-1f);
-                Check(Get<Vector2>(rod,"holdOffset")==offset,"방향 전환으로 포획 상대 위치가 반전되면 안 된다.");
+                foreach (float speed in new[] { -1f, 0f, 1f })
+                {
+                    player.Body.linearVelocity = Vector2.right * speed;
+                    Call(rod, "UpdateFacing");
+                    float facing = speed > 0 ? 1f : -1f;
+                    var expected = player.Body.position + new Vector2(facing * rod.holdDistance, rod.holdHeight);
+                    Check(HoldPosition(rod) == expected && near.IsHooked, "방향 전환과 정지 시 포획 위치가 플레이어 전방에 있어야 한다.");
+                }
+                player.Body.linearVelocity = Vector2.zero;
                 rod.OnPhysicalHit(); Check(near.IsHooked,"완료된 포획은 물리 피격으로 해제되지 않는다.");
                 rod.BeginSlam(); Check(Get<object>(rod,"state").ToString()=="Held","공중 내려찍기는 금지다.");
                 var floor = new GameObject("Collider_TestFloor"); floor.transform.SetParent(root.transform);

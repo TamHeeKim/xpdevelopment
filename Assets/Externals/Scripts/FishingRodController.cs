@@ -55,7 +55,7 @@ namespace FishingPrototype
         private bool attackApplied;
         private Vector2 tipPosition;
         private float heldSince;
-        private Vector2 aim = Vector2.right, attackStart, attackEnd, slamStart, slamEnd, holdOffset;
+        private Vector2 aim = Vector2.right, attackStart, attackEnd, slamStart, slamEnd;
         private float castStarted = float.NegativeInfinity, castSide = 1f;
         private RigidbodyType2D savedBodyType;
         private float savedGravity;
@@ -126,7 +126,7 @@ namespace FishingPrototype
             else if (state == RodState.Throwing) { if (Time.time >= attackUntil) state = RodState.Idle; }
             else tipPosition = Vector2.Lerp(tipPosition, RestTip, 0.28f);
         }
-        private Vector2 HoldPosition => player.Body.position + holdOffset;
+        private Vector2 HoldPosition => player.Body.position + new Vector2(rodFacing * HoldDistance, HoldHeight);
         private void MoveHeld(Vector2 position)
         {
             hooked.Body.linearVelocity = Vector2.zero;
@@ -194,7 +194,6 @@ namespace FishingPrototype
             if (state != RodState.Idle) return;
             target = SelectCatchTarget(cursor);
             if (!target) return;
-            holdOffset = new Vector2((target.Body.position.x >= player.Body.position.x ? 1 : -1) * HoldDistance, HoldHeight);
             castStarted = Time.time;
             state = RodState.Extending;
             if (target.GetComponent<Shuriken>())
