@@ -162,10 +162,20 @@ namespace FishingPrototype
         void PositionFishingTip()
         {
             if (phase == FishingPhase.Cast)
-                tipPosition = Vector2.Lerp(fromPoint, floatPoint, 1 - (phaseEnd - Time.time) / Rules.fishingCastTime);
+            {
+                float t = Mathf.Clamp01(1 - (phaseEnd - Time.time) / Rules.fishingCastTime);
+                tipPosition = Vector2.Lerp(fromPoint, floatPoint, Mathf.SmoothStep(0, 1, t))
+                    + Vector2.up * (.28f * Mathf.Sin(t * Mathf.PI));
+            }
             else if (Returning)
-                tipPosition = Vector2.Lerp(fromPoint, RodAnchor + aim * idleLength, 1 - (phaseEnd - Time.time) / Rules.fishingReturnTime);
-            else tipPosition = floatPoint + Vector2.up * (phase == FishingPhase.Bite ? .09f * Mathf.Sin(Time.time * 24) : 0);
+                tipPosition = Vector2.Lerp(fromPoint, RestTip, 1 - (phaseEnd - Time.time) / Rules.fishingReturnTime);
+            else
+            {
+                float wave = .035f * Mathf.Sin(Time.time * 3.3f);
+                float bite = phase == FishingPhase.Bite
+                    ? .16f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin((Rules.biteInputTime - phaseEnd + Time.time) * 12f)), 2) : 0;
+                tipPosition = floatPoint + Vector2.up * (wave - bite);
+            }
         }
         void UpdateFishVisual()
         {

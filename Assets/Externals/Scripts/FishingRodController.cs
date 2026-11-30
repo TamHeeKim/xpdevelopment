@@ -64,6 +64,9 @@ namespace FishingPrototype
 
         private Vector2 RodAnchor => rodTip.position;
 
+        private Vector2 RestTip => RodAnchor + Vector2.down * (.58f * idleLength)
+            + aim * (.38f * idleLength) - Vector2.right * Mathf.Clamp(player.Body.linearVelocity.x * .05f, -.4f, .4f);
+
         private void Start()
         {
             if (!player || !rodTip || !tipBody)
@@ -74,7 +77,7 @@ namespace FishingPrototype
             tipCollider.enabled = false;
             tipBody.bodyType = RigidbodyType2D.Kinematic;
             tipBody.simulated = false;
-            tipPosition = RodAnchor + aim * idleLength;
+            tipPosition = RestTip;
         }
         private void Update()
         {
@@ -117,7 +120,7 @@ namespace FishingPrototype
             }
             else if (state == RodState.Slamming) TickSlam();
             else if (state == RodState.Throwing) { if (Time.time >= attackUntil) state = RodState.Idle; }
-            else tipPosition = Vector2.Lerp(tipPosition, RodAnchor + aim * idleLength, 0.28f);
+            else tipPosition = Vector2.Lerp(tipPosition, RestTip, 0.28f);
         }
         private Vector2 HoldPosition => player.Body.position + holdOffset;
         private void MoveHeld(Vector2 position)
@@ -245,7 +248,7 @@ namespace FishingPrototype
                     }
                     ApplyWhipHits(hits);
                 }
-                tipPosition = Vector2.Lerp(attackEnd, RodAnchor + aim * idleLength, Mathf.InverseLerp(hitAt, attackUntil, Time.time));
+                tipPosition = Vector2.Lerp(attackEnd, RestTip, Mathf.InverseLerp(hitAt, attackUntil, Time.time));
             }
             if (Time.time >= attackUntil) state = RodState.Idle;
         }
@@ -440,21 +443,46 @@ namespace FishingPrototype
             float reach = Mathf.Lerp(Mathf.Min(0.85f, offset.magnitude), offset.magnitude, Mathf.Sin(progress * Mathf.PI * 0.5f));
             tipPosition = RodAnchor + rotated * reach;
         }
+        private Vector3 previousAnchor, previousEnd, lineLag;
+        private bool lineInitialized;
+        private float floatTilt;
+
         private void DrawLine()
         {
             if (!line || !tipBody || !rodTip) return;
             Vector3 end = bodyClaimed && target ? target.transform.position : tipBody.transform.position;
             Vector3 start = rodTip.position;
-            float distance = Vector2.Distance(start, end);
-            float slack = Fishing ? Mathf.Clamp01(1 - Mathf.Abs(player.Body.position.x - originX) / Mathf.Max(.01f, Rules.fishingMoveRange)) * .8f : .1f;
-            Vector3 control = (start + end) * 0.5f + Vector3.down * (0.08f + slack * 0.35f);
-            if (!bodyClaimed && Time.time - castStarted < 0.42f)
+            float distance = Vector3.Distance(start, end);
+            Vector3 anchorDelta = start - previousAnchor;
+            Vector3 endDelta = end - previousEnd;
+            float dt = Time.deltaTime;
+            float blend = 1f - Mathf.Exp(-10f * dt);
+            if (!lineInitialized || anchorDelta.sqrMagnitude > 16f || endDelta.sqrMagnitude > 100f)
             {
-                Vector2 direction = (end - start).normalized;
-                Vector2 normal = new Vector2(-direction.y, direction.x) * -castSide;
-                float progress = Mathf.Clamp01((Time.time - castStarted) / 0.42f);
-                control = Vector3.Lerp(start, end, 0.46f) + (Vector3)normal * distance * Mathf.Lerp(0.72f, 0.06f, Mathf.SmoothStep(0, 1, progress));
+                lineInitialized = true;
+                lineLag = Vector3.zero;
+                endDelta = Vector3.zero;
             }
+            else if (dt > 0f)
+            {
+                Vector3 drag = -(anchorDelta + endDelta) * (.045f / dt);
+                lineLag = Vector3.Lerp(lineLag, Vector3.ClampMagnitude(drag, Mathf.Min(.75f, distance * .25f)), blend);
+            }
+            previousAnchor = start;
+            previousEnd = end;
+            float slack = state == RodState.Idle ? .22f : .07f;
+            if (Fishing)
+                slack = Mathf.Lerp(.27f, .015f, Mathf.Clamp01(Mathf.Abs(player.Body.position.x - originX) / Mathf.Max(.01f, Rules.fishingMoveRange)));
+            Vector3 control = (start + end) * .5f + Vector3.down * Mathf.Min(.7f, distance * slack) + lineLag;
+            if (dt > 0f && tipVisual && inventory?.equipped == null)
+            {
+                float tilt = Mathf.Clamp(endDelta.x / dt * 3f, -36f, 36f);
+                if (Fishing) tilt += Mathf.Sin(Time.time * 3.3f) * 5f;
+                floatTilt = Mathf.LerpAngle(floatTilt, tilt, blend);
+                tipVisual.transform.rotation = Quaternion.Euler(0, 0, floatTilt);
+            }
+            else if (inventory?.equipped != null && tipVisual)
+                tipVisual.transform.rotation = Quaternion.identity;
             line.positionCount = 24;
             for (int i = 0; i < line.positionCount; i++)
             {

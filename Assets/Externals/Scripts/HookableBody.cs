@@ -46,10 +46,16 @@ namespace FishingPrototype
         private bool respawning;
         private Collider2D hookedPlayerCollider;
         private bool playerCollisionWasIgnored;
+        private Collider2D solidCollider;
+        private int idleEnemyExclusion;
+
 
         private void Awake()
         {
             Body = GetComponent<Rigidbody2D>();
+            solidCollider = GetComponent<Collider2D>();
+            if (solidCollider && kind == BodyKind.Prop)
+                idleEnemyExclusion = solidCollider.excludeLayers.value & LayerMask.GetMask("EnemyBody");
             visual = GetComponent<SpriteRenderer>();
             baseColor = visual.color;
             if (kind == BodyKind.Enemy && statDefinition) maxHealth = statDefinition.Values.hp;
@@ -113,18 +119,25 @@ namespace FishingPrototype
 
         public void BeginThrow(float selfDamage, float victimDamage)
         {
+            if (idleEnemyExclusion != 0) solidCollider.excludeLayers &= ~idleEnemyExclusion;
             if (!thrown) savedDamping = Body.linearDamping;
             Body.linearDamping = 0;
             thrown = impactPending = true;
             selfImpactDamage = Mathf.Max(0, selfDamage); victimImpactDamage = Mathf.Max(0, victimDamage);
         }
-        public void ClearThrow() { if (thrown && Body) Body.linearDamping = savedDamping; thrown = impactPending = false; }
+        public void ClearThrow()
+        {
+            if (thrown && Body) Body.linearDamping = savedDamping;
+            if (idleEnemyExclusion != 0) solidCollider.excludeLayers |= idleEnemyExclusion;
+            thrown = impactPending = false;
+        }
         public void ResolveThrowImpact(Collider2D collider)
         {
             if (!IsThrown || !impactPending || IsHooked || GetComponent<Shuriken>() || collider.isTrigger || collider.GetComponent<PlayerController>()) return;
             var partner = collider.GetComponentInParent<HookableBody>();
             if (partner && (partner == this || partner.kind != BodyKind.Enemy)) return;
             impactPending = false;
+            if (idleEnemyExclusion != 0) solidCollider.excludeLayers |= idleEnemyExclusion;
             // 충돌 콜백 순서와 관계없이 병 효과는 투척이 끝나기 전에 한 번만 발동합니다.
             GetComponent<PoisonBottle>()?.Burst();
             ReceiveDamage(selfImpactDamage);

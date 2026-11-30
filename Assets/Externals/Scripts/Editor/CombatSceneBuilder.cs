@@ -103,17 +103,20 @@ namespace FishingPrototype.Editor
             if (!Prefab("Bottle"))
             {
                 var go=CombatAuthoring.CreateHookable("Prop_PoisonBottle",Vector2.zero,new Vector2(0.5f,0.8f),Color.cyan,HookableBody.BodyKind.Prop,1f,500f,false,"object.bottle");
+                go.GetComponent<Collider2D>().excludeLayers = LayerMask.GetMask("EnemyBody");
                 go.AddComponent<PoisonBottle>().counterCloudPrefab=Prefab("CounterPoison").GetComponent<PoisonCloud>();AddBodyHud(go);Save(go,"Bottle");
             }
             if (!Prefab("Rock"))
             {
                 var go=CombatAuthoring.CreateHookable("Prop_ThrowingRock",Vector2.zero,Vector2.one*0.8f,new Color(0.42f,0.47f,0.52f),HookableBody.BodyKind.Prop,3.2f,160f,true,"object.rock");
+                go.GetComponent<Collider2D>().excludeLayers = LayerMask.GetMask("EnemyBody");
                 AddBodyHud(go);Save(go,"Rock");
             }
             foreach (bool heavy in new[]{false,true})
             {
                 string name=heavy?"ShurikenEnemy":"PoisonEnemy";if(Prefab(name))continue;
                 var go=CombatAuthoring.CreateHookable("Enemy_"+name,Vector2.zero,heavy?new Vector2(1.35f,2.15f):new Vector2(0.85f,1.65f),Color.red,HookableBody.BodyKind.Enemy,heavy?3.4f:1.15f,heavy?150f:72f,false,heavy?"enemy.shuriken":"enemy.poison");
+                go.layer = LayerMask.NameToLayer("EnemyBody");
                 go.GetComponent<Rigidbody2D>().freezeRotation=true;CombatShapes.DressEnemy(go,heavy);
                 var ai=go.AddComponent<TangEnemyAI>();ai.enemyType=heavy?TangEnemyAI.EnemyType.Shuriken:TangEnemyAI.EnemyType.Poison;
                 var point=new GameObject("Point_AttackOrigin");point.transform.SetParent(go.transform,false);point.transform.localPosition=new Vector3(0.85f,0.15f,0);ai.attackPoint=point.transform;ai.attackVisual=go.transform.Find("Sprite_독주머니");
@@ -195,14 +198,14 @@ namespace FishingPrototype.Editor
                 var rod=root.GetComponentInChildren<FishingRodController>();var data=new SerializedObject(rod);
                 if(!data.FindProperty("tipBody").objectReferenceValue)
                 {
-                    var tip=Visual("Sprite_LineEnd",Vector2.zero,Vector2.one*0.18f,new Color(0.95f,0.85f,0.38f));tip.transform.SetParent(rod.transform,true);
+                    var tip=Visual("Sprite_LineEnd",Vector2.zero,Vector2.one*0.18f,Color.white);tip.transform.SetParent(rod.transform,true);
                     var rb=tip.AddComponent<Rigidbody2D>();rb.bodyType=RigidbodyType2D.Kinematic;rb.gravityScale=0.25f;rb.collisionDetectionMode=CollisionDetectionMode2D.Continuous;
                     var collider=tip.AddComponent<CircleCollider2D>();collider.isTrigger=true;collider.radius=1.1f;tip.GetComponent<SpriteRenderer>().sortingOrder=5;
-                    PlayerPrefabBuilder.BakeSprites(tip,"LineTip");
+                    tip.GetComponent<SpriteRenderer>().sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Externals/Textures/Combat/Sprite_FishingFloat.png");
                     Directory.CreateDirectory(Path.GetDirectoryName(materialPath));
                     var material=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
                     if(!material){material=new Material(Shader.Find("Sprites/Default"));AssetDatabase.CreateAsset(material,materialPath);}
-                    var line=MakeLine(rod.transform,"Line_Rope",24,0.055f,0.035f,new Color(0.82f,0.91f,0.96f),new Color(0.48f,0.7f,0.78f),2,material);
+                    var line=MakeLine(rod.transform,"Line_Rope",24,0.031f,0.017f,new Color(0.82f,0.91f,0.96f),new Color(0.48f,0.7f,0.78f),2,material);
                     var strike=MakeLine(rod.transform,"Line_StrikeZone",24,0.045f,0.095f,new Color(0.74f,0.88f,0.9f,0.7f),new Color(1f,0.8f,0.28f),3,material);strike.enabled=false;
                     var outline=MakeLine(rod.transform,"Line_AimOutline",5,0.04f,0.04f,Color.cyan,Color.cyan,4,material);outline.enabled=false;
                     data.FindProperty("tipBody").objectReferenceValue=rb;data.FindProperty("tipCollider").objectReferenceValue=collider;data.FindProperty("line").objectReferenceValue=line;data.FindProperty("strikeLine").objectReferenceValue=strike;data.FindProperty("outline").objectReferenceValue=outline;data.ApplyModifiedPropertiesWithoutUndo();

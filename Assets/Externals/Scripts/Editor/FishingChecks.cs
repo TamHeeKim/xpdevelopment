@@ -47,6 +47,7 @@ namespace FishingPrototype.Editor
             {
                 var player = UnityEngine.Object.Instantiate(CombatSceneBuilder.Prefab("Player"), root.transform);
                 var rod = player.GetComponentInChildren<FishingRodController>();
+                typeof(PlayerController).GetMethod("Awake", flags).Invoke(rod.player, null);
                 typeof(FishingRodController).GetMethod("Start", flags).Invoke(rod, null);
                 var bag = (FishingInventory)typeof(FishingRodController).GetField("inventory", flags).GetValue(rod);
                 rod.statDefinition = null;

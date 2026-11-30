@@ -427,7 +427,7 @@ GameObject:
   - component: {fileID: 1015620357423329871}
   - component: {fileID: 3127415051192751802}
   - component: {fileID: 1761175199966869448}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Prefab_PoisonEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}

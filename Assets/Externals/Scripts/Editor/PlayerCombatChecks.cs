@@ -33,8 +33,32 @@ namespace FishingPrototype.Editor
             Call(rod, "TickCapture");
             Check(rod.HeldName != "", "두 번째 입력 후 기본 위치에 도달하면 포획해야 한다.");
         }
+        private static void CheckPropPassThrough()
+        {
+            int enemyMask = LayerMask.GetMask("EnemyBody");
+            foreach (var name in new[] { "PoisonEnemy", "ShurikenEnemy" })
+                Check((enemyMask & (1 << CombatSceneBuilder.Prefab(name).layer)) != 0, "적 본체 레이어");
+            foreach (var name in new[] { "Rock", "Bottle" })
+            {
+                var prop = UnityEngine.Object.Instantiate(CombatSceneBuilder.Prefab(name));
+                try
+                {
+                    var actor = prop.GetComponent<HookableBody>();
+                    var solid = prop.GetComponent<BoxCollider2D>();
+                    Call(actor, "Awake");
+                    Check((solid.excludeLayers & enemyMask) != 0, "적이 바닥 소품을 통과해야 한다.");
+                    actor.BeginThrow(1, 1);
+                    Check((solid.excludeLayers & enemyMask) == 0, "투척 중 적 명중 허용");
+                    actor.ClearThrow();
+                    Check((solid.excludeLayers & enemyMask) != 0, "투척 종료 후 통과 복구");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(prop); }
+            }
+        }
+
         public static void Run()
         {
+            CheckPropPassThrough();
             var root = new GameObject("Test_PlayerCombat");
             try
             {
