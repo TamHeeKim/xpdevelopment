@@ -51,6 +51,17 @@ namespace FishingPrototype
         private int thrownEnemyInclusion;
 
 
+        void RefreshMaxHealth()
+        {
+            float fraction = maxHealth > 0 ? health / maxHealth : 0;
+            maxHealth = statDefinition.Values.hp;
+            health = Mathf.Clamp01(fraction) * maxHealth;
+        }
+        void OnDestroy()
+        {
+            if (statDefinition) statDefinition.Changed -= RefreshMaxHealth;
+        }
+
         private void Awake()
         {
             Body = GetComponent<Rigidbody2D>();
@@ -62,6 +73,7 @@ namespace FishingPrototype
             visual = GetComponent<SpriteRenderer>();
             baseColor = visual.color;
             if (kind == BodyKind.Enemy && statDefinition) maxHealth = statDefinition.Values.hp;
+            if (kind == BodyKind.Enemy && statDefinition) statDefinition.Changed += RefreshMaxHealth;
             health = maxHealth;
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;

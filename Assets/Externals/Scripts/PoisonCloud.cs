@@ -4,10 +4,22 @@ namespace FishingPrototype
     public sealed class PoisonCloud : MonoBehaviour
     {
         float expires, nextTick;
-        public bool Paused { get; set; }
+        bool paused;
+        public bool Paused
+        {
+            get => paused;
+            set
+            {
+                paused = value;
+                if (!sprayParticles) return;
+                if (paused) sprayParticles.Pause(); else sprayParticles.Play();
+            }
+        }
         public void ExtendLifetime(float duration) { expires += duration; }
         [Header("독가스 효과")]
         public bool damagesEnemies;
+        public ParticleSystem sprayEffect;
+        ParticleSystem sprayParticles;
         public float duration = 3f;
         public float damage = 8f;
         public float tickInterval = 0.5f;
@@ -27,7 +39,8 @@ namespace FishingPrototype
             length = Mathf.Max(0.01f, length);
             area.x = length;
             transform.SetPositionAndRotation(origin + direction * length * 0.5f, Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
-            transform.localScale = new Vector3(length, area.y, 1f);
+            // WF 원본의 최대 입자 크기(10)를 분사 거리에 맞춰 균일하게 줄인다.
+            transform.localScale = sprayEffect ? Vector3.one * (length / 10f) : new Vector3(length, area.y, 1f);
         }
         readonly System.Collections.Generic.HashSet<HookableBody> damaged = new System.Collections.Generic.HashSet<HookableBody>();
         public static PoisonCloud Spawn(PoisonCloud prefab, Vector2 position)
@@ -60,6 +73,23 @@ namespace FishingPrototype
         void Start()
         {
             expires = Time.time + duration;
+            if (sprayEffect)
+            {
+                sprayParticles = Instantiate(sprayEffect, transform, false);
+                var playback = sprayParticles.main;
+                playback.simulationSpeed = playback.duration / Mathf.Max(.01f, duration);
+                // 판정의 뒤쪽 끝이 적의 분사구이며 로컬 +X가 공격 방향이다.
+                sprayParticles.transform.localPosition = Vector3.left * 5f;
+                playback.simulationSpace = ParticleSystemSimulationSpace.Local;
+                var flow = sprayParticles.velocityOverLifetime;
+                flow.enabled = true;
+                flow.space = ParticleSystemSimulationSpace.Local;
+                flow.x = 5f / playback.duration;
+                flow.y = 0f;
+                flow.z = 0f;
+                if (paused) sprayParticles.Pause();
+                return;
+            }
             smokePositions = new Vector3[transform.childCount];
             smokeScales = new Vector3[transform.childCount];
             smokeRenderers = new SpriteRenderer[transform.childCount];

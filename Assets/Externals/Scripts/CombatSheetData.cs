@@ -42,6 +42,41 @@ namespace FishingPrototype.Integration
             }
             if (quoted) throw new FormatException("Unclosed CSV quote.");
             if (cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); rows.Add(row); }
+            if (expectedHeader == enemyHeader && rows.Exists(r => r.Count > 0 && r[0] == "enemyId"))
+                return ParseEnemySections(rows);
+            return ReadTable(rows, expectedHeader);
+        }
+
+        private static List<Dictionary<string, string>> ParseEnemySections(List<List<string>> rows)
+        {
+            var result = new List<Dictionary<string, string>>();
+            var ids = new HashSet<string>();
+            var section = new List<List<string>>();
+            void Finish()
+            {
+                if (section.Count == 0) return;
+                foreach (var row in ReadTable(section, enemyHeader))
+                {
+                    if (!ids.Add(row["enemyId"])) throw new FormatException("중복 적 ID: " + row["enemyId"]);
+                    result.Add(row);
+                }
+                section.Clear();
+            }
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                if (row.TrueForAll(string.IsNullOrWhiteSpace)) continue;
+                if (row[0] == "enemyId") Finish();
+                else if (i + 1 < rows.Count && rows[i + 1][0] == "enemyId" &&
+                         row.FindAll(v => !string.IsNullOrWhiteSpace(v)).Count == 1) { Finish(); continue; }
+                section.Add(row);
+            }
+            Finish();
+            return result;
+        }
+
+        private static List<Dictionary<string, string>> ReadTable(List<List<string>> rows, string expectedHeader)
+        {
             string[] required = expectedHeader.Split(',');
             if (rows.Count == 0 || rows[0].Count < required.Length) throw new FormatException("Missing sheet headers.");
             for (int i = 0; i < required.Length; i++)

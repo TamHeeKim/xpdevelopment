@@ -8,6 +8,10 @@ namespace FishingPrototype
         public Transform leftBoot;
         public Transform rightBoot;
         PlayerController player;
+        Animator animator;
+        string movementState = "Idle";
+        bool wasAirborne;
+        float landedAt;
         SpriteRenderer[] parts;
         SkinnedMeshRenderer[] meshes;
         Quaternion modelRotation;
@@ -27,6 +31,9 @@ namespace FishingPrototype
             modelPosition = model.localPosition;
             modelScale = model.localScale;
             modelRotation = model.localRotation;
+            animator = model.GetComponentInChildren<Animator>();
+            // 클립마다 움직이는 본이 달라서 사망 자세가 다음 기본 자세로 남지 않게 한다.
+            if (animator) animator.writeDefaultValuesOnDisable = true;
             meshes = model.GetComponentsInChildren<SkinnedMeshRenderer>();
             if (leftBoot) leftBootPosition = leftBoot.localPosition;
             if (rightBoot) rightBootPosition = rightBoot.localPosition;
@@ -34,17 +41,47 @@ namespace FishingPrototype
             colors = new Color[parts.Length];
             for (int i = 0; i < parts.Length; i++) colors[i] = parts[i].color;
         }
+        void UpdateMovementAnimation(float speed)
+        {
+            if (!animator || !animator.isInitialized) return;
+            float vertical = player.Body.linearVelocity.y;
+            bool airborne = Mathf.Abs(vertical) > .1f || !player.Grounded;
+            string next;
+            if (airborne) next = vertical > 0f ? "Jump" : "Fall";
+            else if (wasAirborne)
+            {
+                landedAt = Time.time;
+                next = "Land";
+            }
+            else if (movementState == "Land" && Time.time - landedAt < .16f) next = "Land";
+            else if (Mathf.Abs(speed) > .2f) next = "Run";
+            else if (movementState == "Land" && (animator.IsInTransition(0) || animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)) next = "Land";
+            else next = "Idle";
+            wasAirborne = airborne;
+            if (next == movementState) return;
+            // 물리 점프는 즉시 이륙하므로 클립의 지상 웅크리기를 건너뛴다.
+            float startTime = next == "Jump" ? .3f : 0f;
+            animator.CrossFadeInFixedTime("Base Layer." + next, next == "Jump" ? .06f : .1f, 0, startTime);
+            movementState = next;
+        }
         public void Flash() { flashUntil = Time.time + 0.1f; }
         void LateUpdate()
         {
             if (!model || !player.Body) return;
-            model.gameObject.SetActive(player.Body.simulated);
-            if (!player.Body.simulated) return;
+            if (!player.Body.simulated)
+            {
+                model.gameObject.SetActive(false);
+                movementState = "Idle";
+                wasAirborne = false;
+                return;
+            }
+            model.gameObject.SetActive(true);
             float speed = player.Body.linearVelocity.x;
             if (Mathf.Abs(speed) > 0.2f) facing = Mathf.Sign(speed);
             if (player.Rod && player.Rod.Fishing && Mathf.Abs(speed) <= .2f) facing = player.Rod.CastFacing;
             if (meshes.Length > 0)
             {
+                UpdateMovementAnimation(speed);
                 model.localRotation = Quaternion.Euler(0f, facing < 0f ? 180f : 0f, 0f) * modelRotation;
                 foreach (var mesh in meshes) mesh.enabled = Time.time >= flashUntil;
                 return;

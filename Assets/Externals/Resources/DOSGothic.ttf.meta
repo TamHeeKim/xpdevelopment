@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Malgun Gothic
+  - DOSGothic
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

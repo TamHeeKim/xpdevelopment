@@ -82,12 +82,9 @@ namespace FishingPrototype.Editor
             {
                 var go = UnityEngine.Object.Instantiate(Prefab("CounterPoison")); go.name = "Effect_EnemyPoison";
                 go.GetComponent<PoisonCloud>().damagesEnemies = false;
-                foreach (Transform puff in go.transform)
-                {
-                    puff.name = puff.name.Replace("PurpleSmoke", "GreenSmoke");
-                    puff.localScale = new Vector3(0.24f, 0.6f, 1f);
-                    puff.GetComponent<SpriteRenderer>().color = new Color(0.3f, 0.85f, 0.2f, 0.4f);
-                }
+                while (go.transform.childCount > 0)
+                    UnityEngine.Object.DestroyImmediate(go.transform.GetChild(0).gameObject);
+                go.GetComponent<PoisonCloud>().sprayEffect = Prefab("PoisonSpray").GetComponent<ParticleSystem>();
                 Save(go, "EnemyPoison");
             }
             if (!Prefab("SpawnWarning")) Save(Visual("Sprite_SpawnWarning",Vector2.zero,new Vector2(1.5f,0.12f),new Color(1f,0.55f,0.2f)),"SpawnWarning");
@@ -120,6 +117,7 @@ namespace FishingPrototype.Editor
                 go.GetComponent<Rigidbody2D>().freezeRotation=true;CombatShapes.DressEnemy(go,heavy);
                 var ai=go.AddComponent<TangEnemyAI>();ai.enemyType=heavy?TangEnemyAI.EnemyType.Shuriken:TangEnemyAI.EnemyType.Poison;
                 var point=new GameObject("Point_AttackOrigin");point.transform.SetParent(go.transform,false);point.transform.localPosition=new Vector3(0.85f,0.15f,0);ai.attackPoint=point.transform;ai.attackVisual=go.transform.Find("Sprite_독주머니");
+                ai.warningEffect = Prefab("AttackTwinkle").GetComponent<ParticleSystem>();
                 ai.poisonCloudPrefab=Prefab("EnemyPoison").GetComponent<PoisonCloud>();ai.shurikenPrefab=Prefab("Shuriken").GetComponent<Shuriken>();
                 AddBodyHud(go);Save(go,name);
             }
@@ -150,7 +148,6 @@ namespace FishingPrototype.Editor
             Visual("Sprite_GroundEdge",new Vector2(17,-2f),new Vector2(78,0.08f),new Color(0.33f,0.78f,0.68f),level.transform).GetComponent<SpriteRenderer>().sortingOrder=1;
             Point(level,"Point_MapEntry",-8,-1.15f);
             Point(level,"Point_MapExit",44,-1.15f);
-            for(int i=0;i<3;i++){var bottle=(GameObject)PrefabUtility.InstantiatePrefab(Prefab("Bottle"));bottle.name="Prop_PoisonBottle_"+i;bottle.transform.SetParent(level.transform,false);bottle.transform.localPosition=new Vector3(i*12,-1.5f,0);}
             var rock=(GameObject)PrefabUtility.InstantiatePrefab(Prefab("Rock"));rock.name="Prop_ThrowingRock";rock.transform.SetParent(level.transform,false);rock.transform.localPosition=new Vector3(-1,-1.55f,0);
             Save(level,"Level");
         }
@@ -196,6 +193,8 @@ namespace FishingPrototype.Editor
             {
                 if(!root.GetComponent<PoisonStatus>())root.AddComponent<PoisonStatus>();
                 var rod=root.GetComponentInChildren<FishingRodController>();var data=new SerializedObject(rod);
+                rod.captureEffect = Prefab("CaptureImpact").GetComponent<ParticleSystem>();
+                rod.slamEffect = Prefab("SlamImpact").GetComponent<ParticleSystem>();
                 if(!data.FindProperty("tipBody").objectReferenceValue)
                 {
                     var tip=Visual("Sprite_LineEnd",Vector2.zero,Vector2.one*0.18f,Color.white);tip.transform.SetParent(rod.transform,true);
@@ -237,6 +236,23 @@ namespace FishingPrototype.Editor
                 foreach(var component in prefab.GetComponentsInChildren<MonoBehaviour>(true))if(!component||!MonoScript.FromMonoBehaviour(component))throw new Exception("스크립트 누락: "+name);
                 foreach(var renderer in prefab.GetComponentsInChildren<SpriteRenderer>(true))if(renderer.sprite&&!EditorUtility.IsPersistent(renderer.sprite))throw new Exception("임시 스프라이트: "+name);
             }
+            if (Prefab("Level").GetComponentInChildren<PoisonBottle>(true))
+                throw new Exception("전투 맵에 호리병이 남아 있습니다.");
+            foreach (var name in new[] { "PoisonEnemy", "ShurikenEnemy" })
+            {
+                var ai = Prefab(name).GetComponent<TangEnemyAI>();
+                if (!ai.warningTip || !ai.warningTip.parent.GetComponent<MeshFilter>() || !ai.warningTip.IsChildOf(ai.model))
+                    throw new Exception(name + "의 수리검 끝에 공격 예고 지점을 연결하세요.");
+            }
+            var rod = Prefab("Player").GetComponentInChildren<FishingRodController>();
+            var gas = Prefab("EnemyPoison").GetComponent<PoisonCloud>();
+            var warning = Prefab("PoisonEnemy").GetComponent<TangEnemyAI>().warningEffect;
+            if (!gas.sprayEffect || !gas.sprayEffect.main.loop || !warning ||
+                Prefab("ShurikenEnemy").GetComponent<TangEnemyAI>().warningEffect != warning)
+                throw new Exception("독가스 및 공격 예고 이펙트 연결을 확인하세요.");
+            foreach (var effect in new[] { rod.slamEffect, rod.captureEffect, warning })
+                if (!effect || effect.main.loop || effect.main.stopAction != ParticleSystemStopAction.Destroy)
+                    throw new Exception("일회성 전투 이펙트의 연결 및 종료 설정을 확인하세요.");
             PlayerPrefabBuilder.Check();
             Debug.Log("FULL SCENE PREFAB CHECKS PASSED");
         }

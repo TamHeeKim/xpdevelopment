@@ -24,7 +24,6 @@ namespace FishingPrototype
         {
             screen = document.rootVisualElement.Q("screen");
             baitIcon = Resources.Load<Texture2D>("Bait");
-            screen.style.unityFontDefinition = FontDefinition.FromFont(Resources.Load<Font>("KoreanUI"));
             playerHealth = player.GetComponent<PlayerHealth>();
             poisonStatus = player.GetComponent<PoisonStatus>();
             poisonLabel = screen.Q<Label>("poison");
@@ -42,7 +41,7 @@ namespace FishingPrototype
                 };
                 return b;
             }
-            Click("close", CloseMenu); Click("keep", CloseMenu);
+            Click("close", CloseMenu).tooltip = CombatText.Get("ui.close"); Click("keep", CloseMenu);
             Click("discard", () =>
             {
                 CloseMenu();
@@ -250,7 +249,7 @@ namespace FishingPrototype
                         if (inventory.bait[i] < Rules.baitConsumption) continue;
                         int index = i;
                         list.Add(new Button(() => { inventory.selected = index; baitMenu = false; })
-                            { text = CombatText.Get("bait." + Rules.baits[i].id) + " ×" + inventory.bait[i] });
+                            { text = CombatText.Get("bait." + Rules.baits[i].id) + " x" + inventory.bait[i] });
                     }
                 }
                 if (!baitMenu && list.childCount > 0) list.Clear();
@@ -281,7 +280,7 @@ namespace FishingPrototype
                 screen.Q<Label>("fishName").text = CombatText.Get(id);
                 screen.Q<Label>("grade").text = CombatText.Format("fishing.grade", CombatText.Get(id+".grade"));
                 screen.Q<Label>("description").text = CombatText.Get(id+".description");
-                screen.Q<Label>("power").text = "×" + detail.data.damage.ToString("0.##");
+                screen.Q<Label>("power").text = "x" + detail.data.damage.ToString("0.##");
                 screen.Q<Label>("durability").text = detail.durability + "/" + detail.data.durability;
                 screen.Q<Label>("effect").text = CombatText.Get(id+".effect");
                 Visible(screen.Q("equip"), bagOpen && !Fishing && selection == detail);

@@ -80,7 +80,7 @@ namespace FishingPrototype.Editor
                 mesh.name = "Mesh_FisherMan";
                 mesh.localPosition = Vector3.zero;
                 mesh.localScale = Vector3.one;
-                mesh.localRotation = Quaternion.Euler(0, 115, 0);
+                mesh.localRotation = actor.transform.localRotation;
                 stick = Array.Find(mesh.GetComponentsInChildren<MeshFilter>(), filter => filter.name == "FisherStick").transform;
             }
             finally { EditorSceneManager.ClosePreviewScene(source); }

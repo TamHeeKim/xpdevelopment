@@ -22,12 +22,24 @@ namespace FishingPrototype
         private Vector2 checkpoint;
         private bool recovering;
 
+        void RefreshMaxHealth()
+        {
+            float fraction = maxHealth > 0 ? Health / maxHealth : 0;
+            maxHealth = statDefinition.Values.hp;
+            Health = Mathf.Clamp01(fraction) * maxHealth;
+        }
+        void OnDestroy()
+        {
+            if (statDefinition) statDefinition.Changed -= RefreshMaxHealth;
+        }
+
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
             visual = GetComponent<SpriteRenderer>();
             baseColor = visual.color;
             if (statDefinition) maxHealth = statDefinition.Values.hp;
+            if (statDefinition) statDefinition.Changed += RefreshMaxHealth;
             Health = maxHealth;
             checkpoint = transform.position;
         }
@@ -73,7 +85,7 @@ namespace FishingPrototype
             var poison = GetComponent<PoisonStatus>(); if (poison) poison.until = 0;
             body.simulated = false;
             visual.enabled = false;
-            yield return new WaitForSeconds(0.8f);
+            yield return new WaitForSeconds(statDefinition && statDefinition.Values.extendedBalance ? statDefinition.Values.reviveTime : 0.8f);
             transform.position = checkpoint;
             body.simulated = true;
             body.linearVelocity = Vector2.zero;

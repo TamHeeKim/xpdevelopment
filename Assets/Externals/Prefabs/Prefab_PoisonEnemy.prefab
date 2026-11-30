@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8192637491001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8192637491002}
+  m_Layer: 0
+  m_Name: Point_ShurikenTip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8192637491002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8192637491001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 4.421499, z: -0.00014578}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 812348310076362383}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &925129543971444650
 GameObject:
   m_ObjectHideFlags: 0
@@ -625,6 +656,8 @@ MonoBehaviour:
   player: {fileID: 0}
   attackPoint: {fileID: 9100000000000000002}
   attackVisual: {fileID: 5938209178102774222}
+  warningTip: {fileID: 8192637491002}
+  warningEffect: {fileID: 8153644939800096830, guid: 2bd174371f8382243957848d751ca4ea, type: 3}
   model: {fileID: 2712035971290908698}
   poisonCloudPrefab: {fileID: 3718590734056539279, guid: 542da4c117458874a9a29698cb85fe21, type: 3}
   shurikenPrefab: {fileID: 4529165647080639436, guid: 36583d00bb3e21a4b833e588a52c1a87, type: 3}
@@ -840,7 +873,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1194760333807567663}
   m_Layer: 0
-  m_Name: Enemy
+  m_Name: Amature
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1646,6 +1679,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2333628462281951798}
+  - component: {fileID: 7049818596055911752}
   m_Layer: 0
   m_Name: Mesh_Enemy
   m_TagString: Untagged
@@ -1670,6 +1704,28 @@ Transform:
   - {fileID: 4462672800846263986}
   m_Father: {fileID: 2712035971290908698}
   m_LocalEulerAnglesHint: {x: 0, y: 260, z: 0}
+--- !u!95 &7049818596055911752
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8181593767985181343}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d1b67aa37798b1d4dbd7614e1433677f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &8223826568186417459
 GameObject:
   m_ObjectHideFlags: 0
@@ -1934,7 +1990,8 @@ Transform:
   m_LocalPosition: {x: -0.026955143, y: -0.07604767, z: -0.0028701527}
   m_LocalScale: {x: 0.14295222, y: 0.14295223, z: 0.14295223}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8192637491002}
   m_Father: {fileID: 4864142988148056654}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6149986050507718909

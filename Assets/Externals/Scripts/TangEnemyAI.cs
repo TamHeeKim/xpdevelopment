@@ -10,6 +10,10 @@ namespace FishingPrototype
         public PlayerController player;
         public Transform attackPoint;
         public Transform attackVisual;
+        public Transform warningTip;
+        public ParticleSystem warningEffect;
+        ParticleSystem activeWarning;
+        bool warningShown;
         public Transform model;
         public PoisonCloud poisonCloudPrefab;
         public Shuriken shurikenPrefab;
@@ -48,6 +52,8 @@ namespace FishingPrototype
         bool[] partFlips;
         Vector3 AttackVisualPosition => new Vector3(visualPosition.x * direction, visualPosition.y, visualPosition.z);
         Vector2 AttackOrigin => attackPoint ? body.Body.position + (Vector2)(attackPoint.position - transform.position) : body.Body.position + Vector2.right * direction;
+
+        Vector3 WarningPosition => warningTip ? warningTip.position : (Vector3)AttackOrigin;
 
         void Start()
         {
@@ -92,6 +98,12 @@ namespace FishingPrototype
                     attackVisual.localPosition = AttackVisualPosition + Vector3.up * Mathf.Sin(progress * Mathf.PI * 0.5f) * 0.2f;
                     attackVisual.localRotation = visualRotation * Quaternion.Euler(0, 0, -50f * direction * progress);
                 }
+                if (!warningShown && until - Time.time <= .22f && warningEffect && Application.isPlaying)
+                {
+                    warningShown = true;
+                    activeWarning = Instantiate(warningEffect, WarningPosition,
+                        Quaternion.identity, transform);
+                }
                 if (Time.time >= until) Fire();
                 return;
             }
@@ -111,6 +123,7 @@ namespace FishingPrototype
             float movement = enemyType == EnemyType.Poison ? (distance > attackRange ? direction : 0f)
                 : distance < minKeepDistance ? -direction : distance > Mathf.Max(minKeepDistance, maxKeepDistance) ? direction : 0f;
             if (movement != 0f) { state = ActionState.Moving; MoveWithSeparation(movement * (body.statDefinition ? body.statDefinition.Values.moveSpeed : moveSpeed)); return; }
+            warningShown = false;
             Move(0); state = ActionState.Windup; until = Time.time + attackWindupTime;
         }
         void ApplySheet()
@@ -120,6 +133,7 @@ namespace FishingPrototype
             detectionRange = v.detectionRange; attackRange = v.attackRange;
             attackWindupTime = v.attackWindupTime; attackRecoveryTime = v.attackRecoveryTime;
             sprayDuration = Mathf.Max(0.01f, v.sprayDuration); gasRange = Mathf.Max(0.01f, v.gasRange);
+            if (v.extendedBalance) { separationDistance = v.separationDistance; separationSpeed = v.separationSpeed; }
             minKeepDistance = v.minKeepDistance; maxKeepDistance = v.maxKeepDistance; hitStunTime = v.hitStunTime;
         }
         public void Stun()
@@ -149,6 +163,7 @@ namespace FishingPrototype
         void LateUpdate()
         {
             if (model) model.localPosition = modelHome + Vector3.right * (Time.time < rootedUntil ? Mathf.Sin(Time.time * 32) * .04f : 0);
+            if (activeWarning) activeWarning.transform.position = WarningPosition;
         }
         void MoveWithSeparation(float speed)
         {
@@ -192,6 +207,15 @@ namespace FishingPrototype
             if (enemyType == EnemyType.Poison)
             {
                 spray = PoisonCloud.Spawn(poisonCloudPrefab, AttackOrigin);
+                if (body.statDefinition && body.statDefinition.Values.extendedBalance)
+                {
+                    var v = body.statDefinition.Values;
+                    spray.damagePerTick = v.damagePerTick;
+                    spray.damageTickInterval = v.damageTickInterval;
+                    spray.poisonDuration = v.poisonDuration;
+                    spray.moveSpeedReduction = v.moveSpeedReduction;
+                    spray.refreshDurationOnContact = v.refreshDurationOnContact;
+                }
                 spray.duration = sprayDuration; sprayDirection = aim;
                 spray.SetSprayShape(AttackOrigin, aim, gasRange);
                 state = ActionState.Spraying; until = Time.time + sprayDuration;
@@ -212,6 +236,7 @@ namespace FishingPrototype
         }
         void CancelAttack()
         {
+            if (activeWarning) Destroy(activeWarning.gameObject);
             EndSpray(); ResetPose(); stunned = false; state = ActionState.Waiting;
             if (visual && body) visual.color = body.baseColor;
         }

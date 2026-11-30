@@ -47,7 +47,7 @@ namespace FishingPrototype.Editor
 
         private static void Tick()
         {
-            if (pausePolling || !EditorApplication.isPlaying || EditorApplication.isCompiling || downloading
+            if (pausePolling || (Application.isBatchMode && !EditorApplication.isPlaying) || EditorApplication.isPlayingOrWillChangePlaymode != EditorApplication.isPlaying || EditorApplication.isCompiling || downloading
                 || EditorApplication.timeSinceStartup < nextRefresh) return;
             Download();
         }
@@ -62,40 +62,38 @@ namespace FishingPrototype.Editor
             if (downloading) return;
             downloading = true;
             CancellationToken token = cancellation.Token;
-            if (!connected) Debug.Log("[Sheet Connection] Connecting; Play mode polling interval: 5 seconds.");
+            if (!connected) Debug.Log("[전투 시트] 원본 연결 중. 에디터에서 약 5초마다 확인합니다.");
             try
             {
                 using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) })
                 {
                     string nonce = "&refresh=" + DateTime.UtcNow.Ticks;
-                    var responses = await Task.WhenAll(
-                        client.GetAsync(CombatSheetData.ExportUrl(8201) + nonce, token),
-                        client.GetAsync(CombatSheetData.ExportUrl(8202) + nonce, token));
-                    using (var player = responses[0])
-                    using (var enemy = responses[1])
+                    async Task<string> Fetch(int gid)
                     {
-                        player.EnsureSuccessStatusCode(); enemy.EnsureSuccessStatusCode();
-                        string playerCsv = await player.Content.ReadAsStringAsync();
-                        string enemyCsv = await enemy.Content.ReadAsStringAsync();
-                        token.ThrowIfCancellationRequested();
-                        int changed = ImportCsv(playerCsv, enemyCsv);
-                        if (!connected && changed == 0)
-                        {
-                            CombatSheetData.LogStats("Player", CombatSheetData.Parse(playerCsv, CombatSheetData.playerHeader));
-                            CombatSheetData.LogStats("Enemy", CombatSheetData.Parse(enemyCsv, CombatSheetData.enemyHeader));
-                        }
-                        if (!connected || changed > 0)
-                            Debug.Log($"[Sheet Connection] Connected; {changed} SO asset(s) updated. Watching for spreadsheet changes.");
-                        connected = true;
-                        SuccessfulRefreshCount++;
+                        using var response = await client.GetAsync(CombatSheetData.ExportUrl(gid) + nonce, token);
+                        response.EnsureSuccessStatusCode();
+                        return await response.Content.ReadAsStringAsync();
                     }
+                    var tables = await Task.WhenAll(Fetch(8201), Fetch(8202), Fetch(8203), Fetch(8220));
+                    token.ThrowIfCancellationRequested();
+                    string playerCsv = tables[0], enemyCsv = tables[1];
+                    int changed = ImportCsv(playerCsv, enemyCsv, tables[2], tables[3]);
+                    if (!connected && changed == 0)
+                    {
+                        CombatSheetData.LogStats("Player", CombatSheetData.Parse(playerCsv, CombatSheetData.playerHeader));
+                        CombatSheetData.LogStats("Enemy", CombatSheetData.Parse(enemyCsv, CombatSheetData.enemyHeader));
+                    }
+                    if (!connected || changed > 0)
+                        Debug.Log($"[전투 시트] 연결 완료. 스탯 SO {changed}개 갱신.");
+                    connected = true;
+                    SuccessfulRefreshCount++;
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception exception)
             {
                 connected = false;
-                Debug.LogWarning("[Sheet Connection] Refresh failed; keeping previous SO stats and retrying: " + exception.Message);
+                Debug.LogWarning("[전투 시트] 갱신 실패. 마지막 정상값 유지 후 재시도합니다. " + exception.Message);
             }
             finally
             {
@@ -104,15 +102,25 @@ namespace FishingPrototype.Editor
             }
         }
 
-        public static int ImportCsv(string playerCsv, string enemyCsv)
+        public static int ImportCsv(string playerCsv, string enemyCsv, string starCsv = null, string gasCsv = null)
         {
             var players = CombatSheetData.Parse(playerCsv, CombatSheetData.playerHeader);
             var enemies = CombatSheetData.Parse(enemyCsv, CombatSheetData.enemyHeader);
+            void Merge(string id, string csv, string header)
+            {
+                if (csv == null) return;
+                var rows = CombatSheetData.Parse(csv, header);
+                var enemy = enemies.Find(row => row["enemyId"] == id);
+                if (rows.Count != 1 || enemy == null) throw new FormatException("공격 탭 또는 대상 적 ID 확인: " + id);
+                foreach (var pair in rows[0])
+                    if (!string.IsNullOrWhiteSpace(pair.Value)) enemy[pair.Key] = pair.Value;
+            }
+            Merge("ENEMY_CH01_DANGGA_001", gasCsv, "damagePerTick");
+            Merge("ENEMY_CH01_DANGGA_002", starCsv, "attackDamage");
             // Validate both complete tables before changing any SO.
             var playerValues = players.ConvertAll(row => CombatStatValues.Parse(row, false));
             var enemyValues = enemies.ConvertAll(row => CombatStatValues.Parse(row, true));
             int changed = ImportRows(playerValues, false) + ImportRows(enemyValues, true);
-            if (changed > 0) AssetDatabase.SaveAssets();
             return changed;
         }
 
@@ -130,6 +138,7 @@ namespace FishingPrototype.Editor
                 if (!asset.Apply(row, enemy)) continue;
                 if (created) AssetDatabase.CreateAsset(asset, path);
                 EditorUtility.SetDirty(asset);
+                AssetDatabase.SaveAssetIfDirty(asset);
                 changed++;
                 Debug.Log($"[Sheet Stats] SO={asset.name}, id={row.actorId}, hp={row.hp}, attack={row.attack}, defense={row.defense}, moveSpeed={row.moveSpeed}, chapter={row.chapter}, faction={row.faction}, name={row.sourceName}", asset);
             }
