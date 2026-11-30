@@ -1323,6 +1323,8 @@ MonoBehaviour:
   strikeLine: {fileID: 7158058883555735863}
   outline: {fileID: 5150371301490867462}
   captureAudio: {fileID: 1727826054216048840}
+  captureEffect: {fileID: 4430397823297660046, guid: adf2f03a57521d54a8c37210875196cf, type: 3}
+  slamEffect: {fileID: 6605937420374674182, guid: 7633ba092fcd2c947bbfbea0ac17376a, type: 3}
   attack: 10
   attackWidth: 0.6
   catchRange: 7.5

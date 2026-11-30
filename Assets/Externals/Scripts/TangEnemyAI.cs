@@ -10,6 +10,9 @@ namespace FishingPrototype
         public PlayerController player;
         public Transform attackPoint;
         public Transform attackVisual;
+        public ParticleSystem warningEffect;
+        ParticleSystem activeWarning;
+        bool warningShown;
         public Transform model;
         public PoisonCloud poisonCloudPrefab;
         public Shuriken shurikenPrefab;
@@ -92,6 +95,12 @@ namespace FishingPrototype
                     attackVisual.localPosition = AttackVisualPosition + Vector3.up * Mathf.Sin(progress * Mathf.PI * 0.5f) * 0.2f;
                     attackVisual.localRotation = visualRotation * Quaternion.Euler(0, 0, -50f * direction * progress);
                 }
+                if (!warningShown && until - Time.time <= .22f && warningEffect && Application.isPlaying)
+                {
+                    warningShown = true;
+                    activeWarning = Instantiate(warningEffect, transform.position + new Vector3(.28f * direction, .7f, -.25f),
+                        Quaternion.identity, transform);
+                }
                 if (Time.time >= until) Fire();
                 return;
             }
@@ -111,6 +120,7 @@ namespace FishingPrototype
             float movement = enemyType == EnemyType.Poison ? (distance > attackRange ? direction : 0f)
                 : distance < minKeepDistance ? -direction : distance > Mathf.Max(minKeepDistance, maxKeepDistance) ? direction : 0f;
             if (movement != 0f) { state = ActionState.Moving; MoveWithSeparation(movement * (body.statDefinition ? body.statDefinition.Values.moveSpeed : moveSpeed)); return; }
+            warningShown = false;
             Move(0); state = ActionState.Windup; until = Time.time + attackWindupTime;
         }
         void ApplySheet()
@@ -212,6 +222,7 @@ namespace FishingPrototype
         }
         void CancelAttack()
         {
+            if (activeWarning) Destroy(activeWarning.gameObject);
             EndSpray(); ResetPose(); stunned = false; state = ActionState.Waiting;
             if (visual && body) visual.color = body.baseColor;
         }

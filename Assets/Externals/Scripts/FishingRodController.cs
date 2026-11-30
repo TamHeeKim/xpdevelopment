@@ -17,6 +17,8 @@ namespace FishingPrototype
         [SerializeField] private CircleCollider2D tipCollider;
         [SerializeField] private LineRenderer line, strikeLine, outline;
         public AudioSource captureAudio;
+        [Header("포획 및 착지 이펙트")]
+        public ParticleSystem captureEffect, slamEffect;
         [Header("시트 열이 없을 때 기본값")]
         [Min(0)] public float attack = 10f;
         [Min(0.01f)] public float attackWidth = 0.6f;
@@ -290,6 +292,8 @@ namespace FishingPrototype
         private void CompleteCapture()
         {
             hooked = target; state = RodState.Held; heldSince = Time.fixedTime;
+            if (Application.isPlaying && captureEffect)
+                Instantiate(captureEffect, (Vector3)hooked.Body.position + Vector3.back * .2f, Quaternion.identity);
             if (captureAudio) captureAudio.Play();
         }
         private void CancelCapture()
@@ -360,6 +364,11 @@ namespace FishingPrototype
             if (state != RodState.Slamming || !Alive(hooked)) return;
             state = RodState.Held;
             var held = hooked;
+            if (Application.isPlaying && slamEffect)
+            {
+                Vector2 impact = victim ? victim.Body.position : slamEnd;
+                Instantiate(slamEffect, (Vector3)impact + Vector3.back * .2f, Quaternion.identity);
+            }
             if (Alive(victim)) victim.ReceiveDamage(slamAttack * 1.1f);
             if (held.kind == HookableBody.BodyKind.Enemy) held.ReceiveDamage(slamAttack * 1.2f);
             if (!Alive(held)) { CancelCapture(); return; }

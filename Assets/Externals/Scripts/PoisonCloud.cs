@@ -4,10 +4,22 @@ namespace FishingPrototype
     public sealed class PoisonCloud : MonoBehaviour
     {
         float expires, nextTick;
-        public bool Paused { get; set; }
+        bool paused;
+        public bool Paused
+        {
+            get => paused;
+            set
+            {
+                paused = value;
+                if (!sprayParticles) return;
+                if (paused) sprayParticles.Pause(); else sprayParticles.Play();
+            }
+        }
         public void ExtendLifetime(float duration) { expires += duration; }
         [Header("독가스 효과")]
         public bool damagesEnemies;
+        public ParticleSystem sprayEffect;
+        ParticleSystem sprayParticles;
         public float duration = 3f;
         public float damage = 8f;
         public float tickInterval = 0.5f;
@@ -60,6 +72,12 @@ namespace FishingPrototype
         void Start()
         {
             expires = Time.time + duration;
+            if (sprayEffect)
+            {
+                sprayParticles = Instantiate(sprayEffect, transform, false);
+                if (paused) sprayParticles.Pause();
+                return;
+            }
             smokePositions = new Vector3[transform.childCount];
             smokeScales = new Vector3[transform.childCount];
             smokeRenderers = new SpriteRenderer[transform.childCount];

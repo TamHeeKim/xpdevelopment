@@ -625,6 +625,7 @@ MonoBehaviour:
   player: {fileID: 0}
   attackPoint: {fileID: 9100000000000000002}
   attackVisual: {fileID: 5938209178102774222}
+  warningEffect: {fileID: 8153644939800096830, guid: 2bd174371f8382243957848d751ca4ea, type: 3}
   model: {fileID: 2712035971290908698}
   poisonCloudPrefab: {fileID: 3718590734056539279, guid: 542da4c117458874a9a29698cb85fe21, type: 3}
   shurikenPrefab: {fileID: 4529165647080639436, guid: 36583d00bb3e21a4b833e588a52c1a87, type: 3}
