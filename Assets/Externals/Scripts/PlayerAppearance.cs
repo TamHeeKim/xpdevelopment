@@ -32,6 +32,8 @@ namespace FishingPrototype
             modelScale = model.localScale;
             modelRotation = model.localRotation;
             animator = model.GetComponentInChildren<Animator>();
+            // 클립마다 움직이는 본이 달라서 사망 자세가 다음 기본 자세로 남지 않게 한다.
+            if (animator) animator.writeDefaultValuesOnDisable = true;
             meshes = model.GetComponentsInChildren<SkinnedMeshRenderer>();
             if (leftBoot) leftBootPosition = leftBoot.localPosition;
             if (rightBoot) rightBootPosition = rightBoot.localPosition;
@@ -66,8 +68,14 @@ namespace FishingPrototype
         void LateUpdate()
         {
             if (!model || !player.Body) return;
-            model.gameObject.SetActive(player.Body.simulated);
-            if (!player.Body.simulated) return;
+            if (!player.Body.simulated)
+            {
+                model.gameObject.SetActive(false);
+                movementState = "Idle";
+                wasAirborne = false;
+                return;
+            }
+            model.gameObject.SetActive(true);
             float speed = player.Body.linearVelocity.x;
             if (Mathf.Abs(speed) > 0.2f) facing = Mathf.Sign(speed);
             if (player.Rod && player.Rod.Fishing && Mathf.Abs(speed) <= .2f) facing = player.Rod.CastFacing;
