@@ -20,7 +20,8 @@ namespace FishingPrototype
         }
         FishingData Rules => inventory.rules;
         float originX, phaseEnd, wait, facingAtCast, messageUntil;
-        Vector2 floatPoint, fromPoint;
+        const float bridgeWaterY = -3.49f, bridgeFishingZ = -3.6f;
+        Vector3 floatPoint, fromPoint;
         string message;
         bool bagOpen, storageChoice, baitMenu;
         float previousScale;
@@ -81,7 +82,7 @@ namespace FishingPrototype
                             if (captureAudio) captureAudio.Play();
                             break;
                         case FishingPhase.Bite: inventory.SpendBait(castBaitIndex, castBaitCost); ShowMessage("fishing.miss"); BeginReturn(); break;
-                        case FishingPhase.Return: phase = FishingPhase.Idle; break;
+                        case FishingPhase.Return: tipPosition = RestTip; phase = FishingPhase.Idle; break;
                     }
                 }
                 else if (phase == FishingPhase.Bite && castPressed)
@@ -141,7 +142,7 @@ namespace FishingPrototype
             phase = FishingPhase.Cast; phaseEnd = Time.time + Rules.fishingCastTime;
             originX = player.Body.position.x; facingAtCast = rodFacing;
             fromPoint = tipPosition;
-            floatPoint = player.Body.position + new Vector2(rodFacing * 2.1f, -.95f);
+            floatPoint = new Vector3(originX + rodFacing * 2.1f, bridgeWaterY, bridgeFishingZ);
             wait = Random.Range(Rules.fishingWaitTimeMin, Rules.fishingWaitTimeMax);
             baitMenu = false;
         }
@@ -164,17 +165,21 @@ namespace FishingPrototype
             if (phase == FishingPhase.Cast)
             {
                 float t = Mathf.Clamp01(1 - (phaseEnd - Time.time) / Rules.fishingCastTime);
-                tipPosition = Vector2.Lerp(fromPoint, floatPoint, Mathf.SmoothStep(0, 1, t))
-                    + Vector2.up * (.28f * Mathf.Sin(t * Mathf.PI));
+                tipPosition = Vector3.Lerp(fromPoint, floatPoint, Mathf.SmoothStep(0, 1, t))
+                    + Vector3.up * (1.8f * Mathf.Sin(t * Mathf.PI));
             }
             else if (Returning)
-                tipPosition = Vector2.Lerp(fromPoint, RestTip, 1 - (phaseEnd - Time.time) / Rules.fishingReturnTime);
+            {
+                float t = Mathf.Clamp01(1 - (phaseEnd - Time.time) / Rules.fishingReturnTime);
+                float lift = Mathf.Abs(fromPoint.z / bridgeFishingZ) * 1.8f;
+                tipPosition = Vector3.Lerp(fromPoint, RestTip, t) + Vector3.up * (lift * Mathf.Sin(t * Mathf.PI));
+            }
             else
             {
                 float wave = .035f * Mathf.Sin(Time.time * 3.3f);
                 float bite = phase == FishingPhase.Bite
                     ? .16f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin((Rules.biteInputTime - phaseEnd + Time.time) * 12f)), 2) : 0;
-                tipPosition = floatPoint + Vector2.up * (wave - bite);
+                tipPosition = floatPoint + Vector3.up * (wave - bite);
             }
         }
         void UpdateFishVisual()

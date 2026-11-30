@@ -134,3 +134,5 @@ WF 전투 이펙트는 우클릭으로 찌가 대상에 걸리는 위치, 내려
 게임 텍스트는 DOSGothic을 기본으로 사용합니다. UI Toolkit에서 제목에는 heading 클래스를 붙여 DOSMyungjo를 적용합니다. 월드 공간 이름표와 새 UI 프리팹의 기본 글꼴도 DOSGothic입니다.
 
 피그마 오른쪽 아래 UI spec의 한지 패널과 먹선 슬롯 이미지는 Assets/Externals/Textures/FishingUI에 있습니다. 체력바는 고정된 채움 이미지를 현재 체력만큼 왼쪽부터 표시합니다.
+
+다리에서 낚시하면 바라보는 방향의 앞 난간 너머 수면에 찌가 뜹니다.

@@ -55,7 +55,7 @@ namespace FishingPrototype
         private HookableBody target, hooked, slamTarget;
         private float connectedAt, attackUntil = float.NegativeInfinity, attackStarted, attackTotal, hitAt, slamStarted, slamAttack;
         private bool attackApplied;
-        private Vector2 tipPosition;
+        private Vector3 tipPosition;
         private float heldSince;
         private Vector2 aim = Vector2.right, attackStart, attackEnd, slamStart, slamEnd, slamLift, slamDrop;
         private float castStarted = float.NegativeInfinity, castSide = 1f;
@@ -502,6 +502,12 @@ namespace FishingPrototype
             if (Fishing)
                 slack = Mathf.Lerp(.27f, .015f, Mathf.Clamp01(Mathf.Abs(player.Body.position.x - originX) / Mathf.Max(.01f, Rules.fishingMoveRange)));
             Vector3 control = (start + end) * .5f + Vector3.down * Mathf.Min(.7f, distance * slack) + lineLag;
+            if (Fishing)
+            {
+                // 줄이 앞 난간 위를 지난 뒤 찌 쪽으로 늘어지게 한다.
+                control.z = end.z;
+                control.y = Mathf.Max(control.y, start.y);
+            }
             if (dt > 0f && tipVisual && inventory?.equipped == null)
             {
                 float tilt = Mathf.Clamp(endDelta.x / dt * 3f, -36f, 36f);
