@@ -13,7 +13,7 @@ namespace FishingPrototype.Editor
     public static class PlayerPrefabBuilder
     {
         public const string playerPath = "Assets/Externals/Prefabs/Prefab_Player.prefab";
-        public const string rodPath = "Assets/Externals/Prefabs/Prefab_Rod.prefab";
+        private const string wfScene = "Assets/Externals/Models/WF/WF.unity";
         private const string artPath = "Assets/Externals/Textures/Combat";
         private const string scenePath = "Assets/Externals/Scenes/FishingPrototype.unity";
 
@@ -29,7 +29,6 @@ namespace FishingPrototype.Editor
             var preview = EditorSceneManager.NewPreviewScene();
             try
             {
-                if (!AssetDatabase.LoadAssetAtPath<GameObject>(rodPath)) CreateRod(preview);
                 if (!AssetDatabase.LoadAssetAtPath<GameObject>(playerPath)) CreatePlayer(preview);
             }
             finally { EditorSceneManager.ClosePreviewScene(preview); }
@@ -52,18 +51,6 @@ namespace FishingPrototype.Editor
             Check();
         }
 
-        private static void CreateRod(Scene preview)
-        {
-            var rod = CombatAuthoring.CreateVisual("Weapon_FishingRod", Vector2.zero,
-                new Vector2(1.25f, 0.09f), new Color(0.93f, 0.74f, 0.31f));
-            SceneManager.MoveGameObjectToScene(rod, preview);
-            rod.GetComponent<SpriteRenderer>().sortingOrder = 7;
-            CombatShapes.DressRod(rod);
-            BakeSprites(rod, "Rod");
-            if (!PrefabUtility.SaveAsPrefabAsset(rod, rodPath)) throw new InvalidOperationException("낚싯대 프리팹 저장 실패");
-            UnityEngine.Object.DestroyImmediate(rod);
-        }
-
         private static void CreatePlayer(Scene preview)
         {
             var player = CombatAuthoring.CreateVisual("Player_Fisher", Vector2.zero,
@@ -77,20 +64,34 @@ namespace FishingPrototype.Editor
             var controller = player.AddComponent<PlayerController>();
             player.AddComponent<PlayerHealth>();
             var appearance = player.AddComponent<PlayerAppearance>();
-            appearance.model = CombatShapes.DressPlayer(player);
-            appearance.leftBoot = appearance.model.Find("Sprite_왼쪽장화");
-            appearance.rightBoot = appearance.model.Find("Sprite_오른쪽장화");
-            BakeSprites(player, "Player");
-
-            var rod = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(rodPath), preview);
-            rod.transform.SetParent(player.transform, false);
-            rod.transform.localPosition = new Vector3(0.52f, 0.28f, 0f);
-            rod.transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
+            var model = new GameObject("Model_FisherMan").transform;
+            model.SetParent(player.transform, false);
+            model.localPosition = Vector3.down * .5f;
+            model.localScale = new Vector3(1f, .85f / 1.55f, .85f);
+            player.transform.localScale = new Vector3(.85f, 1.55f, 1);
+            player.GetComponent<SpriteRenderer>().sprite = null;
+            appearance.model = model;
+            var source = EditorSceneManager.OpenPreviewScene(wfScene);
+            Transform stick;
+            try
+            {
+                var actor = Array.Find(source.GetRootGameObjects(), go => go.name == "FisherMan");
+                var mesh = UnityEngine.Object.Instantiate(actor, model, false).transform;
+                mesh.name = "Mesh_FisherMan";
+                mesh.localPosition = Vector3.zero;
+                mesh.localScale = Vector3.one;
+                mesh.localRotation = Quaternion.Euler(0, 115, 0);
+                stick = Array.Find(mesh.GetComponentsInChildren<MeshFilter>(), filter => filter.name == "FisherStick").transform;
+            }
+            finally { EditorSceneManager.ClosePreviewScene(source); }
+            var tip = new GameObject("Point_RodTip").transform;
+            tip.SetParent(stick, false);
+            tip.localPosition = new Vector3(-.030755f, -.005709f, 1.859815f);
             var system = new GameObject("System_FishingRod");
             system.transform.SetParent(player.transform, false);
             var combat = system.AddComponent<FishingRodController>();
             combat.player = controller;
-            combat.rodVisual = rod.transform;
+            combat.rodTip = tip;
             if (!PrefabUtility.SaveAsPrefabAsset(player, playerPath)) throw new InvalidOperationException("플레이어 프리팹 저장 실패");
             UnityEngine.Object.DestroyImmediate(player);
         }
@@ -135,7 +136,7 @@ namespace FishingPrototype.Editor
             var appearance = prefab.GetComponent<PlayerAppearance>();
             var rod = prefab.GetComponentInChildren<FishingRodController>(true);
             if (!player || !prefab.GetComponent<PlayerHealth>() || !appearance || !appearance.model ||
-                !appearance.leftBoot || !appearance.rightBoot || !rod || rod.player != player || !rod.rodVisual)
+                !rod || rod.player != player || !rod.rodTip || !rod.rodTip.IsChildOf(appearance.model))
                 throw new Exception("플레이어 프리팹 연결이 누락되었습니다.");
             foreach (var behaviour in prefab.GetComponentsInChildren<MonoBehaviour>(true))
                 if (!behaviour || !MonoScript.FromMonoBehaviour(behaviour)) throw new Exception("저장되지 않은 플레이어 컴포넌트가 있습니다.");
@@ -153,31 +154,25 @@ namespace FishingPrototype.Editor
                 var player = root.GetComponent<PlayerController>();
                 typeof(PlayerController).GetMethod("Awake", flags).Invoke(player, null);
                 var appearance = root.GetComponent<PlayerAppearance>();
-                appearance.model.localPosition = new Vector3(0.12f, 0.08f, 0f);
-                appearance.model.localScale = new Vector3(1.1f, 0.9f, 1f);
-                appearance.leftBoot.localPosition = new Vector3(-0.22f, -0.43f, 0f);
-                int count = root.GetComponentsInChildren<SpriteRenderer>(true).Length;
-                typeof(PlayerAppearance).GetMethod("Start", flags).Invoke(appearance, null);
-                typeof(PlayerAppearance).GetMethod("LateUpdate", flags).Invoke(appearance, null);
-                if (root.GetComponentsInChildren<SpriteRenderer>(true).Length != count ||
-                    appearance.model.localPosition != new Vector3(0.12f, 0.08f, 0f) ||
-                    appearance.model.localScale != new Vector3(1.1f, 0.9f, 1f) ||
-                    appearance.leftBoot.localPosition != new Vector3(-0.22f, -0.43f, 0f))
-                    throw new Exception("플레이어 외형 초기화가 에디터 설정을 덮어씁니다.");
                 var rod = root.GetComponentInChildren<FishingRodController>(true);
-                rod.rodVisual.localPosition = new Vector3(0.66f, 0.44f, 0f);
-                rod.rodVisual.localRotation = Quaternion.Euler(0f, 0f, 42f);
+                var bindings = new SerializedObject(rod);
+                var line = (LineRenderer)bindings.FindProperty("line").objectReferenceValue;
+                var bobber = (Rigidbody2D)bindings.FindProperty("tipBody").objectReferenceValue;
+                var stick = rod.rodTip.parent;
+                if (!stick.TryGetComponent<MeshFilter>(out _) || stick.name != "FisherStick" || root.transform.Find("Prefab_Rod"))
+                    throw new Exception("손에 든 낚싯대 모델 연결을 확인하세요.");
+                typeof(PlayerAppearance).GetMethod("Start", flags).Invoke(appearance, null);
                 typeof(FishingRodController).GetMethod("Start", flags).Invoke(rod, null);
-                var update = typeof(FishingRodController).GetMethod("UpdateRodVisual", flags);
-                update.Invoke(rod, null);
-                if (rod.rodVisual.localPosition != new Vector3(0.66f, 0.44f, 0f) ||
-                    Mathf.Abs(Mathf.DeltaAngle(rod.rodVisual.localEulerAngles.z, 42f)) > 0.001f)
-                    throw new Exception("낚싯대가 에디터 위치/각도를 덮어씁니다.");
-                player.Body.linearVelocity = Vector2.left;
-                update.Invoke(rod, null);
-                if (rod.rodVisual.localPosition != new Vector3(-0.66f, 0.44f, 0f) ||
-                    Mathf.Abs(Mathf.DeltaAngle(rod.rodVisual.localEulerAngles.z, -42f)) > 0.001f)
-                    throw new Exception("낚싯대 좌우 반전이 에디터 기준 자세를 유지하지 않습니다.");
+                foreach (var velocity in new[] { Vector2.right, Vector2.left })
+                {
+                    player.Body.linearVelocity = velocity;
+                    typeof(PlayerAppearance).GetMethod("LateUpdate", flags).Invoke(appearance, null);
+                    typeof(FishingRodController).GetMethod("LateUpdate", flags).Invoke(rod, null);
+                    if ((line.GetPosition(0) - rod.rodTip.position).sqrMagnitude > .000001f)
+                        throw new Exception("줄 시작점이 모델 끝과 일치하지 않습니다.");
+                    if ((line.GetPosition(line.positionCount - 1) - bobber.transform.position).sqrMagnitude > .000001f)
+                        throw new Exception("줄 끝이 찌와 일치하지 않습니다.");
+                }
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }

@@ -55,7 +55,7 @@ namespace FishingPrototype.Editor
                 Position(far, near.Body.position); far.GetComponent<SpriteRenderer>().sortingOrder = 99;
                 Check(rod.SelectCatchTarget(near.Body.position) == far, "본체가 겹치면 앞에 그려진 대상을 선택해야 한다.");
                 Position(far, origin + new Vector2(5, 4));
-                Vector2 anchor = rod.rodVisual.TransformPoint(Vector3.right * 0.5f);
+                Vector2 anchor = rod.rodTip.position;
                 Position(near, anchor + Vector2.right * 2);
                 rod.BeginPress(anchor + Vector2.right * 6);
                 Check(near.Health == 100, "준비 중에는 공격 피해가 발생하면 안 된다.");

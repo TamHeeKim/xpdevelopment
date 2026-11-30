@@ -1315,7 +1315,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishingPrototype.FishingRodController
   player: {fileID: 1986892978364307127}
-  rodVisual: {fileID: 6484760428449988435}
+  rodTip: {fileID: 912357884412}
   statDefinition: {fileID: 11400000, guid: 33212e4ae99459d4eab0749510e15c2b, type: 2}
   tipBody: {fileID: 68976694467473329}
   tipCollider: {fileID: 550883139891213695}
@@ -1756,7 +1756,8 @@ Transform:
   m_LocalPosition: {x: 0.003, y: -0.056, z: -0.02}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 912357884412}
   m_Father: {fileID: 6309951659575261920}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &973929454254275139
@@ -2166,7 +2167,6 @@ Transform:
   m_LocalScale: {x: 0.85, y: 1.55, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6484760428449988435}
   - {fileID: 2739698176608007746}
   - {fileID: 4397578671166027248}
   m_Father: {fileID: 0}
@@ -2524,65 +2524,34 @@ Transform:
   m_Children: []
   m_Father: {fileID: 127797701037727695}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &211308958902054169
-PrefabInstance:
+--- !u!1 &912357884411
+GameObject:
   m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1460219355992778382}
-    m_Modifications:
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.52
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.28
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.95371693
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.3007058
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7326850017370574324, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-      propertyPath: m_Name
-      value: Prefab_Rod
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
---- !u!4 &6484760428449988435 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6561963599855850058, guid: 0e98c5a96848f7d4aac9db6ed92758ce, type: 3}
-  m_PrefabInstance: {fileID: 211308958902054169}
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 912357884412}
+  m_Layer: 0
+  m_Name: Point_RodTip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &912357884412
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 912357884411}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.030755, y: -0.005709, z: 1.859815}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4348972468651951034}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

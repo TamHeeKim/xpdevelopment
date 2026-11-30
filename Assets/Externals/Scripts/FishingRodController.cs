@@ -5,12 +5,13 @@ using UnityEngine.InputSystem;
 
 namespace FishingPrototype
 {
+    [DefaultExecutionOrder(10)]
     public sealed partial class FishingRodController : MonoBehaviour
     {
         private enum RodState { Idle, Attacking, Extending, Catching, Pulling, Held, Slamming, Throwing }
         [Header("연결")]
         public PlayerController player;
-        public Transform rodVisual;
+        public Transform rodTip;
         public CombatStatDefinition statDefinition;
         [SerializeField] private Rigidbody2D tipBody;
         [SerializeField] private CircleCollider2D tipCollider;
@@ -60,14 +61,13 @@ namespace FishingPrototype
         private bool bodyClaimed;
         private SpriteRenderer tipVisual;
         private float rodFacing = 1f;
-        private Vector3 rodPosition, rodScale, rodAngles;
-        private Vector2 RodAnchor => rodVisual.TransformPoint(Vector3.right * 0.5f);
+
+        private Vector2 RodAnchor => rodTip.position;
 
         private void Start()
         {
-            if (!player || !rodVisual || !tipBody)
+            if (!player || !rodTip || !tipBody)
                 throw new System.InvalidOperationException("플레이어 전투 프리팹 연결을 확인하세요.");
-            rodPosition = rodVisual.localPosition; rodScale = rodVisual.localScale; rodAngles = rodVisual.localEulerAngles;
             tipVisual = tipBody.GetComponent<SpriteRenderer>();
             SetupFishing();
             if (strikeLine) strikeLine.enabled = false;
@@ -79,7 +79,7 @@ namespace FishingPrototype
         private void Update()
         {
             if (!player.Body || !player.Body.simulated) { Interrupt(); return; }
-            UpdateRodVisual();
+            UpdateFacing();
             var keys = Keyboard.current;
             bool fishingInput = HandleFishing(keys, keys?.spaceKey.wasPressedThisFrame ?? false,
                 keys?.tabKey.wasPressedThisFrame ?? false, keys?.escapeKey.wasPressedThisFrame ?? false);
@@ -134,13 +134,10 @@ namespace FishingPrototype
             DrawLine();
             RefreshFishingHud();
         }
-        private void UpdateRodVisual()
+        private void UpdateFacing()
         {
             if (Mathf.Abs(player.Body.linearVelocity.x) > 0.2f) rodFacing = Mathf.Sign(player.Body.linearVelocity.x);
             if (Fishing && Mathf.Abs(player.Body.linearVelocity.x) <= .2f) rodFacing = facingAtCast;
-            rodVisual.localPosition = new Vector3(rodPosition.x * rodFacing, rodPosition.y, rodPosition.z);
-            rodVisual.localRotation = Quaternion.Euler(rodAngles.x, rodAngles.y, rodAngles.z * rodFacing);
-            rodVisual.localScale = new Vector3(rodScale.x * rodFacing, rodScale.y, rodScale.z);
         }
         private static bool Alive(HookableBody body) => body && body.Body && body.Body.simulated && (body.kind != HookableBody.BodyKind.Enemy || body.Health > 0f);
 
@@ -445,18 +442,18 @@ namespace FishingPrototype
         }
         private void DrawLine()
         {
-            if (!line || !tipBody || !rodVisual) return;
-            Vector2 end = bodyClaimed && target ? (Vector2)target.transform.position : tipPosition;
-            Vector2 start = RodAnchor;
+            if (!line || !tipBody || !rodTip) return;
+            Vector3 end = bodyClaimed && target ? target.transform.position : tipBody.transform.position;
+            Vector3 start = rodTip.position;
             float distance = Vector2.Distance(start, end);
             float slack = Fishing ? Mathf.Clamp01(1 - Mathf.Abs(player.Body.position.x - originX) / Mathf.Max(.01f, Rules.fishingMoveRange)) * .8f : .1f;
-            Vector2 control = (start + end) * 0.5f + Vector2.down * (0.08f + slack * 0.35f);
+            Vector3 control = (start + end) * 0.5f + Vector3.down * (0.08f + slack * 0.35f);
             if (!bodyClaimed && Time.time - castStarted < 0.42f)
             {
                 Vector2 direction = (end - start).normalized;
                 Vector2 normal = new Vector2(-direction.y, direction.x) * -castSide;
                 float progress = Mathf.Clamp01((Time.time - castStarted) / 0.42f);
-                control = Vector2.Lerp(start, end, 0.46f) + normal * distance * Mathf.Lerp(0.72f, 0.06f, Mathf.SmoothStep(0, 1, progress));
+                control = Vector3.Lerp(start, end, 0.46f) + (Vector3)normal * distance * Mathf.Lerp(0.72f, 0.06f, Mathf.SmoothStep(0, 1, progress));
             }
             line.positionCount = 24;
             for (int i = 0; i < line.positionCount; i++)
