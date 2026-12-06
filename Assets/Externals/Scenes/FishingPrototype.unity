@@ -259,6 +259,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Environment_WFBackground
       objectReference: {fileID: 0}
+    - target: {fileID: 6328760406500139664, guid: 1122661dee6a439409db530e8204b5ee, type: 3}
+      propertyPath: m_Intensity
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 6328760406500139664, guid: 1122661dee6a439409db530e8204b5ee, type: 3}
+      propertyPath: m_Shadows.m_Strength
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7685246022182436449, guid: 1122661dee6a439409db530e8204b5ee, type: 3}
+      propertyPath: reflectionLayers.m_Bits
+      value: 295
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -580,6 +592,10 @@ PrefabInstance:
       propertyPath: target
       value: 
       objectReference: {fileID: 371939260}
+    - target: {fileID: 9047398384296622008, guid: dc9ccee772d4fb7459582e865dd04b8c, type: 3}
+      propertyPath: m_RenderPostProcessing
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
