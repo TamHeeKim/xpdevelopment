@@ -50,10 +50,13 @@ namespace FishingPrototype.Editor
                 body.simulated = true;
                 Call(appearance, "LateUpdate");
                 if (!model.gameObject.activeSelf) throw new Exception("부활 시 외형 표시 오류");
-                appearance.Flash();
-                Call(appearance, "LateUpdate");
-                if (model.GetComponentInChildren<SkinnedMeshRenderer>().enabled)
-                    throw new Exception("피격 표시 오류");
+                var controller = (UnityEditor.Animations.AnimatorController)model.GetComponentInChildren<Animator>().runtimeAnimatorController;
+                foreach (var reaction in new[] { "Hit", "Die" })
+                {
+                    var state = Array.Find(controller.layers[0].stateMachine.states, s => s.state.name == reaction).state;
+                    if (!state || !state.motion || state.motion.name != "FisherMan_" + reaction || state.motion.isLooping)
+                        throw new Exception(reaction + " 단발 애니메이션 연결 오류");
+                }
                 var cameraObject = new GameObject("Camera_ProjectionCheck");
                 try
                 {

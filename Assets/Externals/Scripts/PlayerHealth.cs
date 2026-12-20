@@ -57,10 +57,13 @@ namespace FishingPrototype
             Health = Mathf.Max(0f, Health - damage);
             body.AddForce(knockback, ForceMode2D.Impulse);
             CameraShake.Pulse(Mathf.Clamp01(damage / 30f));
-            GetComponent<PlayerAppearance>()?.Flash();
+            if (Health <= 0f)
+            {
+                StartCoroutine(Recover());
+                return;
+            }
+            GetComponent<PlayerAppearance>()?.PlayDamageReaction(lethal: false);
             StartCoroutine(HitFlash());
-
-            if (Health <= 0f) StartCoroutine(Recover());
         }
 
         public void ReceivePoisonDamage(float damage)
@@ -80,12 +83,16 @@ namespace FishingPrototype
         private IEnumerator Recover()
         {
             recovering = true;
+            var appearance = GetComponent<PlayerAppearance>();
+            appearance?.PlayDamageReaction(lethal: true);
             FindFirstObjectByType<FishingRodController>()?.Interrupt();
             GetComponent<PlayerController>().ControlsLocked = true;
             var poison = GetComponent<PoisonStatus>(); if (poison) poison.until = 0;
             body.simulated = false;
             visual.enabled = false;
-            yield return new WaitForSeconds(statDefinition && statDefinition.Values.extendedBalance ? statDefinition.Values.reviveTime : 0.8f);
+            float reviveDelay = statDefinition && statDefinition.Values.extendedBalance ? statDefinition.Values.reviveTime : 0.8f;
+            while (appearance && appearance.IsPlayingDeath) yield return null;
+            yield return new WaitForSeconds(reviveDelay);
             transform.position = checkpoint;
             body.simulated = true;
             body.linearVelocity = Vector2.zero;
