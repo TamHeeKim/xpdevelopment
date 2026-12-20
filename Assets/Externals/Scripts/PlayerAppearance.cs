@@ -64,18 +64,39 @@ namespace FishingPrototype
             animator.CrossFadeInFixedTime("Base Layer." + next, next == "Jump" ? .06f : .1f, 0, startTime);
             movementState = next;
         }
-        public void Flash() { flashUntil = Time.time + 0.1f; }
+        public void PlayDamageReaction(bool lethal)
+        {
+            if (!animator || !animator.isInitialized)
+            {
+                flashUntil = Time.time + .1f;
+                return;
+            }
+            wasAirborne = false;
+            movementState = lethal ? "Die" : "Hit";
+            animator.Play("Base Layer." + movementState, 0, 0f);
+            animator.Update(0f);
+        }
+
         void LateUpdate()
         {
             if (!model || !player.Body) return;
             if (!player.Body.simulated)
             {
+                // 사망 중에는 물리만 멈추고 체크포인트 복귀까지 마지막 자세를 유지한다.
+                if (movementState == "Die") return;
                 model.gameObject.SetActive(false);
                 movementState = "Idle";
                 wasAirborne = false;
                 return;
             }
             model.gameObject.SetActive(true);
+            if (movementState == "Die")
+            {
+                movementState = "Idle";
+                animator.Play("Base Layer.Idle", 0, 0f);
+                animator.Update(0f);
+            }
+            if (movementState == "Hit" && animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f) return;
             float speed = player.Body.linearVelocity.x;
             if (Mathf.Abs(speed) > 0.2f) facing = Mathf.Sign(speed);
             if (player.Rod && player.Rod.Fishing && Mathf.Abs(speed) <= .2f) facing = player.Rod.CastFacing;
