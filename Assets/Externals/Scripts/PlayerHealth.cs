@@ -83,13 +83,16 @@ namespace FishingPrototype
         private IEnumerator Recover()
         {
             recovering = true;
-            GetComponent<PlayerAppearance>()?.PlayDamageReaction(lethal: true);
+            var appearance = GetComponent<PlayerAppearance>();
+            appearance?.PlayDamageReaction(lethal: true);
             FindFirstObjectByType<FishingRodController>()?.Interrupt();
             GetComponent<PlayerController>().ControlsLocked = true;
             var poison = GetComponent<PoisonStatus>(); if (poison) poison.until = 0;
             body.simulated = false;
             visual.enabled = false;
-            yield return new WaitForSeconds(statDefinition && statDefinition.Values.extendedBalance ? statDefinition.Values.reviveTime : 0.8f);
+            float reviveDelay = statDefinition && statDefinition.Values.extendedBalance ? statDefinition.Values.reviveTime : 0.8f;
+            while (appearance && appearance.IsPlayingDeath) yield return null;
+            yield return new WaitForSeconds(reviveDelay);
             transform.position = checkpoint;
             body.simulated = true;
             body.linearVelocity = Vector2.zero;

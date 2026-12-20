@@ -51,7 +51,7 @@ namespace FishingPrototype.Integration
         [Tooltip("중독 피해 주기 (초)")] public float damageTickInterval;
         [Tooltip("마지막 접촉 후 중독 지속 시간 (초)")] public float poisonDuration;
         [Tooltip("중독 시 이동속도 감소 비율")] public float moveSpeedReduction;
-        [Tooltip("사망 후 체크포인트 복귀까지 걸리는 시간 (초)")] public float reviveTime;
+        [Tooltip("사망 동작이 끝난 뒤 체크포인트 복귀까지 기다리는 시간 (초)")] public float reviveTime;
         [Tooltip("수리검 명중 시 가로 방향 충격량")] public float knockbackX;
         [Tooltip("수리검 명중 시 위 방향 충격량")] public float knockbackY;
         [Tooltip("몇 번째 출현마다 수리검병을 배치할지 지정합니다. 0이면 독가스병만 출현합니다.")] public int shurikenSpawnEvery;

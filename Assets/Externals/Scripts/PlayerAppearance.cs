@@ -64,6 +64,16 @@ namespace FishingPrototype
             animator.CrossFadeInFixedTime("Base Layer." + next, next == "Jump" ? .06f : .1f, 0, startTime);
             movementState = next;
         }
+        public bool IsPlayingDeath
+        {
+            get
+            {
+                if (!animator || !animator.isActiveAndEnabled || !animator.isInitialized || animator.speed <= 0f) return false;
+                var state = animator.GetCurrentAnimatorStateInfo(0);
+                return state.IsName("Base Layer.Die") && state.normalizedTime < 1f;
+            }
+        }
+
         public void PlayDamageReaction(bool lethal)
         {
             if (!animator || !animator.isInitialized)
